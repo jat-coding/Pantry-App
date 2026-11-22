@@ -1,9 +1,16 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.41.1'
+export const APP_VERSION = '1.41.2'
 
 export const CHANGELOG = [
+  {
+    version: '1.41.2',
+    date: '2026-11-22',
+    changes: [
+      'Cook Mode: each ingredient now shows only once, under the first step that uses it. Later steps that use the same ingredient no longer repeat it.',
+    ],
+  },
   {
     version: '1.41.1',
     date: '2026-11-22',

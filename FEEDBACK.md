@@ -131,3 +131,16 @@ eat-at time, so any slow step made dinner late, and the times read as exact.
 **Check that would have caught it** (added to VERIFY.md): any timed plan for real-world
 cooking must pad durations, finish before the target time with visible slack, and show
 times as approximate. Check Food ready is earlier than eat-at and the buffer is shown.
+
+## 2026-11-22 — Cook Mode repeated an ingredient under every step that used it (v1.41.1 -> v1.41.2)
+
+Task card: `tasks/2026-11-22-cook-ingredients-once.md`.
+
+**What came back wrong** (1:46PM, Cook Mode screenshot, Brussels sprouts Step 14/21):
+"Ingredients should only be mentioned once in instructions". Balsamic vinegar (3 tbsp) showed
+under step 14 and again under step 15; sprouts and bacon also re-showed under step 14.
+
+**Check that would have caught it** (added to VERIFY.md): in Cook Mode on a long real recipe,
+count ingredient lines across all step blocks; every ingredient appears at most once, under its
+first step. Also: any ordering rule layered on the text matcher (first-use-only) surfaces wrong
+matches, so eyeball where each ingredient lands, not just the count.
