@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, Check, Flame, RotateCcw, Timer } from 'lucide-react'
 import { useData } from '../contexts/DataContext.jsx'
 import {
-  clockToDate, defaultServeClock, formatDuration, runningDuring, schedule, selectionKey,
+  clockToDate, defaultServeClock, formatDuration, runningDuring, schedule, selectionKey, withBuffers,
 } from '../lib/cookPlan.js'
 import { cachedPlan, endSession, getSession, savePlan, setSession } from '../lib/cookSession.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
@@ -68,6 +68,8 @@ export default function CookPlan() {
   }, [loadingRecipes, ids.join(',')])
 
   const key = useMemo(() => (dishes?.length ? selectionKey(dishes) : null), [dishes])
+  // Padded durations + a slack gap before eating (recipe and model times run optimistic).
+  const bplan = useMemo(() => (plan ? withBuffers(plan) : null), [plan])
 
   const load = useCallback(async (force = false) => {
     if (!dishes?.length || !key) return
@@ -101,7 +103,7 @@ export default function CookPlan() {
     if (s?.key === key) { setSess(s); return }
     const fresh = {
       ids: dishes.map((d) => d.id), key, mode: 'serve',
-      at: clockToDate(defaultServeClock(new Date(), Math.max(60, plan.totalMinutes + 15))).getTime(),
+      at: clockToDate(defaultServeClock(new Date(), Math.max(60, bplan.totalMinutes + 15))).getTime(),
       checked: {},
     }
     setSession(fresh); setSess(fresh)
@@ -119,7 +121,7 @@ export default function CookPlan() {
     )
   }
 
-  const timed = plan && session ? schedule(plan, session.at, session.mode) : null
+  const timed = bplan && session ? schedule(bplan, session.at, session.mode) : null
   const colorOf = (rid) => {
     const i = dishes?.findIndex((d) => d.id === rid) ?? -1
     return i >= 0 ? DISH_COLORS[i % DISH_COLORS.length] : 'bg-warm/30'
@@ -128,7 +130,7 @@ export default function CookPlan() {
   const doneCount = timed ? timed.steps.filter((s) => session.checked[s.id]).length : 0
   const nextId = timed?.steps.find((s) => !session.checked[s.id])?.id
   const startPassed = timed && session.mode === 'serve' && doneCount === 0 && timed.startAt < Date.now() - 60000
-  const anyEstimated = plan?.steps?.some((s) => s.estimated)
+  const anyEstimated = bplan?.steps?.some((s) => s.estimated)
 
   return (
     <div className="animate-fadein space-y-5 pb-6" data-cook-plan>
@@ -196,14 +198,26 @@ export default function CookPlan() {
                 <div className="font-bold tabular-nums" data-cook-start>{fmtClock(timed.startAt)}</div>
               </div>
               <div className="rounded-xl bg-surface-2 p-2">
-                <div className="text-xs text-warm-soft">Ready</div>
-                <div className="font-bold tabular-nums">{fmtClock(timed.serveAt)}</div>
+                <div className="text-xs text-warm-soft">Food ready</div>
+                <div className="font-bold tabular-nums" data-cook-ready>{fmtClock(timed.readyAt)}</div>
               </div>
               <div className="rounded-xl bg-surface-2 p-2">
-                <div className="text-xs text-warm-soft">Total</div>
-                <div className="font-bold tabular-nums">{formatDuration(plan.totalMinutes)}</div>
+                <div className="text-xs text-warm-soft">Total, about</div>
+                <div className="whitespace-nowrap font-bold tabular-nums">{formatDuration(bplan.totalMinutes)}</div>
               </div>
             </div>
+            {bplan.bufferMinutes > 0 && (
+              <p className="flex items-start gap-2 rounded-xl bg-herb/10 px-3 py-2 text-sm text-warm" data-cook-buffer>
+                <Timer className="mt-0.5 h-4 w-4 shrink-0 text-herb" />
+                <span>
+                  <span className="font-bold">Includes {formatDuration(bplan.bufferMinutes)} buffer.</span>{' '}
+                  Each step has extra time in case it runs slow,{' '}
+                  {session.mode === 'serve'
+                    ? `and food should be ready about ${formatDuration(bplan.slackMinutes)} before you eat.`
+                    : `plus ${formatDuration(bplan.slackMinutes)} spare at the end.`}
+                </span>
+              </p>
+            )}
             {startPassed && (
               <p className="text-sm font-bold text-cta">That start time has already passed. Pick a later time, or start now.</p>
             )}
@@ -235,13 +249,13 @@ export default function CookPlan() {
               <h2 className="text-lg font-extrabold">Steps</h2>
               <span className="text-sm font-bold text-warm-soft tabular-nums" data-cook-progress>{doneCount} of {timed.steps.length} done</span>
             </div>
-            {anyEstimated && (
-              <p className="text-xs text-warm-soft">Times marked "est." are estimates. The recipe didn't say how long.</p>
-            )}
+            <p className="text-xs text-warm-soft">
+              All times are approximate and already include buffer.{anyEstimated ? ' "Guessed" means the recipe didn\'t say how long.' : ''}
+            </p>
             <ol className="space-y-2">
               {timed.steps.map((s) => {
                 const done = !!session.checked[s.id]
-                const during = runningDuring(s, plan.steps)
+                const during = runningDuring(s, bplan.steps)
                 const isNext = s.id === nextId
                 return (
                   <li key={s.id}>
@@ -265,7 +279,7 @@ export default function CookPlan() {
                         <span className={`mt-1 block leading-snug ${done ? 'line-through' : ''}`}>{s.text}</span>
                         <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-warm-soft">
                           <span className="inline-flex items-center gap-1"><Timer className="h-3.5 w-3.5" />
-                            {formatDuration(s.minutes)}{s.estimated ? ' est.' : ''}</span>
+                            about {formatDuration(s.minutes)}{s.estimated ? ', guessed' : ''}</span>
                           {s.handsOff && <span className="pill bg-surface-2 px-2 py-0.5 text-warm-soft">Hands-off</span>}
                           {s.ovenTempF && <span className="inline-flex items-center gap-1"><Flame className="h-3.5 w-3.5" />{s.ovenTempF}°F</span>}
                           {during && <span className="min-w-0">Meanwhile: {during.text}</span>}

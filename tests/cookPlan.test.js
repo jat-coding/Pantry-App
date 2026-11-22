@@ -102,3 +102,50 @@ test('time helpers', () => {
   assert.equal(clockToDate('22:30', now).getDate(), 22) // a bit ago = today (shows "passed")
   assert.equal(clockToDate('bad', now), null)
 })
+
+test('buffers pad prep 25%, cook 15%, at least 2 min, keep order and overlaps, add slack before serve', async () => {
+  const { withBuffers, BUFFER } = await import('../src/lib/cookPlan.js')
+  const plan = normalizePlan({ steps: [
+    { recipeId: 'a', text: 'Mix dough', startMin: 0, minutes: 20 },
+    { recipeId: 'a', text: 'Bake', startMin: 20, minutes: 40, handsOff: true, ovenTempF: 350 },
+    { recipeId: 'b', text: 'Chop veg', startMin: 25, minutes: 10 },
+    { recipeId: 'b', text: 'Plate', startMin: 60, minutes: 3 },
+  ] }, ['a', 'b'])
+  const b = withBuffers(plan)
+  const by = (t) => b.steps.find((s) => s.text === t)
+  for (const s of b.steps) {
+    const pct = s.handsOff ? BUFFER.cook : BUFFER.prep
+    assert.ok(s.minutes >= s.baseMinutes + Math.max(s.baseMinutes >= 5 ? 2 : 1, Math.ceil(s.baseMinutes * pct)), `${s.text} padded`)
+    assert.equal(s.padMinutes, s.minutes - s.baseMinutes)
+  }
+  assert.ok(by('Mix dough').minutes >= 25) // 20 + 25%
+  assert.ok(by('Bake').minutes >= 46) // 40 + 15%
+  assert.ok(by('Chop veg').minutes >= 12) // 10 + 2 min floor (25% = 2.5 -> 3)
+  // order kept, the bake still starts when mixing ends, chopping still happens during the bake
+  assert.deepEqual(b.steps.map((s) => s.text), plan.steps.map((s) => s.text))
+  assert.equal(by('Bake').startMin, by('Mix dough').startMin + by('Mix dough').minutes)
+  assert.equal(runningDuring(by('Chop veg'), b.steps).text, 'Bake')
+  // hands-on steps still don't overlap
+  const on = b.steps.filter((s) => !s.handsOff)
+  for (let i = 1; i < on.length; i++) assert.ok(on[i].startMin >= on[i - 1].startMin + on[i - 1].minutes)
+  // slack before serve, clamped 5..15, and the visible buffer total adds up
+  assert.ok(b.slackMinutes >= 5 && b.slackMinutes <= 15)
+  assert.equal(b.totalMinutes, b.workMinutes + b.slackMinutes)
+  assert.equal(b.bufferMinutes, b.totalMinutes - plan.totalMinutes)
+  assert.ok(b.workMinutes > plan.totalMinutes)
+  // scheduled against 7pm: last step finishes slack minutes early
+  const serve = new Date('2026-11-22T19:00:00').getTime()
+  const t = schedule(b, serve, 'serve')
+  assert.equal(t.serveAt, serve)
+  assert.equal(t.readyAt, serve - b.slackMinutes * 60000)
+  const lastEnd = Math.max(...t.steps.map((s) => s.at + s.minutes * 60000))
+  assert.equal(lastEnd, t.readyAt)
+  // idempotent (cached plan re-rendered) and empty-safe
+  assert.equal(withBuffers(b), b)
+  assert.equal(withBuffers({ steps: [] }).totalMinutes, 0)
+})
+
+test('model prompt asks for conservative durations', () => {
+  assert.match(buildPrompt([A]), /conservative/i)
+  assert.match(buildPrompt([A]), /top of it/)
+})

@@ -117,3 +117,17 @@ is a single threshold on the real quantity (>= 1/4 cup = cup, below = tbsp/tsp),
 "how close is it to a round fraction" tolerance — test an amount that's meaningfully
 above 1/4 cup but not near any exact 1/4 or 1/3 landmark (like 3 fl oz / 0.375 cup) and
 confirm it still shows as cup.
+
+## 2026-11-22 — Cook plan had no timing buffers (v1.41.0 -> v1.41.1)
+
+Task card: `tasks/2026-11-22-cook-plan-multi-recipe.md`.
+
+**What he asked for (1:09PM addendum):** "give some buffers as I'm sure the cook times and
+prep times aren't entirely accurate."
+
+**What was missing:** v1.41.0 scheduled the model's raw durations back-to-back against the
+eat-at time, so any slow step made dinner late, and the times read as exact.
+
+**Check that would have caught it** (added to VERIFY.md): any timed plan for real-world
+cooking must pad durations, finish before the target time with visible slack, and show
+times as approximate. Check Food ready is earlier than eat-at and the buffer is shown.

@@ -96,12 +96,16 @@ export function ovenClashes(steps) {
 
 // Clock times. mode 'serve': the last step ends at `at`. mode 'start': the first
 // step starts at `at`. Returns ms timestamps.
+// With a buffered plan (withBuffers), readyAt is when the last step should finish and
+// serveAt is readyAt plus the slack gap, so food is ready a few minutes early.
 export function schedule(plan, at, mode = 'serve') {
   const t = new Date(at).getTime()
   const total = plan?.totalMinutes || 0
+  const work = plan?.workMinutes ?? total
   const start = mode === 'start' ? t : t - total * 60000
   return {
     startAt: start,
+    readyAt: start + work * 60000,
     serveAt: start + total * 60000,
     steps: (plan?.steps || []).map((s) => ({ ...s, at: start + s.startMin * 60000 })),
   }
@@ -140,4 +144,78 @@ export function clockToDate(hhmm, now = new Date()) {
   d.setHours(h, m, 0, 0)
   if (d.getTime() < now.getTime() - 12 * 3600000) d.setDate(d.getDate() + 1)
   return d
+}
+
+// ---- Timing buffers (Mr. Roni, 2026-11-22: "give some buffers as I'm sure the cook
+// times and prep times aren't entirely accurate").
+//
+// Applied on the client to whatever plan the model (or the cache) returned, so older
+// cached plans get buffers too and tuning the numbers never re-calls the API.
+//
+// Each step is padded: hands-on (prep) by 25%, hands-off (cooking, baking, resting) by
+// 15%, at least 2 minutes for any step of 5+ minutes (1 minute for shorter ones). The
+// padding is done by stretching the plan's time axis, not by moving steps one at a
+// time, so the model's order, overlaps and "meanwhile" pairings stay exactly as they
+// were. Then a slack gap is added before the eat-at time so food is ready a few
+// minutes early.
+export const BUFFER = { prep: 0.25, cook: 0.15, minPad: 2, minPadShort: 1, slackPct: 0.1, slackMin: 5, slackMax: 15 }
+
+const stepPad = (s, b) => {
+  const pct = s.handsOff ? b.cook : b.prep
+  const floor = s.minutes >= 5 ? b.minPad : b.minPadShort
+  return Math.max(floor, Math.ceil(s.minutes * pct))
+}
+
+export function withBuffers(plan, b = BUFFER) {
+  const steps = plan?.steps || []
+  if (!steps.length) return { ...plan, steps: [], workMinutes: 0, slackMinutes: 0, bufferMinutes: 0, baseMinutes: 0, totalMinutes: 0 }
+  if (plan.buffered) return plan
+
+  // Time axis breakpoints: every step start and end.
+  const pts = [...new Set(steps.flatMap((s) => [s.startMin, s.startMin + s.minutes]).concat(0))].sort((x, y) => x - y)
+  const seg = [] // one per gap between breakpoints
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], z = pts[i + 1]
+    const active = steps.filter((s) => s.startMin < z && a < s.startMin + s.minutes)
+    // Stretch by the most uncertain thing happening in that stretch; idle gaps stay as-is.
+    const f = active.length ? Math.max(...active.map((s) => (s.handsOff ? b.cook : b.prep))) : 0
+    seg.push({ a, z, len: (z - a) * (1 + f), extra: 0 })
+  }
+  // Round the running total, not each slice, so rounding doesn't pile up.
+  const mapper = () => {
+    const at = new Map([[pts[0], 0]])
+    let t = 0, extra = 0
+    seg.forEach((g) => { t += g.len; extra += g.extra; at.set(g.z, Math.round(t) + extra) })
+    return at
+  }
+  // Make sure every step got at least its own pad; top up its last stretch if not.
+  let at = mapper()
+  for (const s of steps) {
+    const end = s.startMin + s.minutes
+    const short = s.minutes + stepPad(s, b) - (at.get(end) - at.get(s.startMin))
+    if (short > 0) {
+      const g = seg.find((x) => x.z === end)
+      g.extra = Math.max(g.extra, short)
+    }
+  }
+  at = mapper()
+
+  const out = steps.map((s) => {
+    const startMin = at.get(s.startMin)
+    const minutes = at.get(s.startMin + s.minutes) - startMin
+    return { ...s, startMin, minutes, baseMinutes: s.minutes, padMinutes: minutes - s.minutes }
+  })
+  const baseMinutes = steps.reduce((m, s) => Math.max(m, s.startMin + s.minutes), 0)
+  const workMinutes = out.reduce((m, s) => Math.max(m, s.startMin + s.minutes), 0)
+  const slackMinutes = Math.min(b.slackMax, Math.max(b.slackMin, Math.round(workMinutes * b.slackPct)))
+  return {
+    ...plan,
+    buffered: true,
+    steps: out,
+    baseMinutes,
+    workMinutes,
+    slackMinutes,
+    bufferMinutes: workMinutes - baseMinutes + slackMinutes,
+    totalMinutes: workMinutes + slackMinutes,
+  }
 }

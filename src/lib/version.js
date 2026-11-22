@@ -1,9 +1,17 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.41.0'
+export const APP_VERSION = '1.41.1'
 
 export const CHANGELOG = [
+  {
+    version: '1.41.1',
+    date: '2026-11-22',
+    changes: [
+      'Cook plan now builds in buffer time: prep steps get about 25% extra, cooking steps about 15%, at least a couple of minutes each, and food is planned to be ready a few minutes before you eat. The plan shows how much buffer it includes.',
+      'All step times now read as "about", and the planner is asked to give conservative times instead of best-case ones.',
+    ],
+  },
   {
     version: '1.41.0',
     date: '2026-11-22',

@@ -185,6 +185,16 @@ How to check work on this project for real.
   check). Plan content was checked by running the exact server prompt through the claude CLI on the same model id and
   the real `planFromText` parser (`/tmp`-style script in the artifact folder notes). First real API call happens on Vercel.
 
+### Cook plan timing buffers (v1.41.1, 2026-11-22)
+
+- Buffers are applied on the client by `withBuffers` in `src/lib/cookPlan.js` (so cached plans get them too):
+  hands-on 25%, hands-off 15%, floor 2 min (1 min for steps under 5 min), by stretching the time axis so order,
+  overlaps and "Meanwhile" pairings are unchanged; then a slack gap (10% of the work time, 5 to 15 min) before eat-at.
+- Check: Food ready = eat-at minus the slack, the last step ends exactly at Food ready, the "Includes N min buffer"
+  line is visible, every step reads "about N min", and the Total tile stays on one line at 390px.
+- Click-through: `/home/roni/agent/artifacts/pantry-cook-buffers/click-buffers.mjs`.
+- The model prompt must keep its "Be conservative with every duration" line (unit test asserts it).
+
 ## Images all broken at once -- check Storage billing FIRST (2026-11-08 incident)
 
 - If avatars and Storage-hosted recipe photos all break together, `curl -sD- '<a firebasestorage

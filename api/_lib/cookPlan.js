@@ -57,6 +57,11 @@ const INSTRUCTIONS =
   '- Work backward so dishes finish close to the same moment and nothing sits cold for long; ' +
   'the last step should end at the end of the session.\n' +
   '- estimated is true when the recipe text did not state that time and you estimated it.\n' +
+  '- Be conservative with every duration. Assume a home cook working at a relaxed pace, not a ' +
+  'chef: prep (chopping, measuring, mixing, shaping) takes longer than recipes claim, ovens ' +
+  'and pans take a while to heat, and water takes a while to boil. When a recipe gives a ' +
+  'range (10-12 min), use the top of it. When you estimate, round up. The app adds its own ' +
+  'safety buffer on top, so do not add separate buffer or waiting steps.\n' +
   '- ovenTempF is the oven temperature in Fahrenheit for steps that use the oven, else 0. ' +
   'equipment names the main piece used ("oven", "large pot", "skillet", "stand mixer", or "").\n' +
   '- Assume ONE oven, a 4-burner stove and one of each pot/pan. In clashes, list every ' +
