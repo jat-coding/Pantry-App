@@ -13,7 +13,7 @@ import {
 
 // Bottom-bar order: Grocery, Cook, [+ add], Pantry, Social (was Friends; same route).
 // Profile is reached from the top-right of the Social screen.
-// Cook isn't a screen of its own: /cook picks a recipe and opens it in Cook Mode.
+// Cook lists his recipes to pick several and build one combined plan (/cook/plan).
 const TABS = [
   { to: '/grocery', label: 'Grocery', Icon: GroceryIcon },
   { to: '/cook', label: 'Cook', Icon: CookIcon },

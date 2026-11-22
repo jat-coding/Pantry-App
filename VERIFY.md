@@ -175,6 +175,16 @@ How to check work on this project for real.
   bound was a raw invisible U+F8FF that read as `t + ''` and got written up as an
   exact-match bug. It is now the escape `'\uf8ff'`; keep invisible characters as escapes.
 
+## Cook plan (multi-recipe, `src/pages/CookPlan.jsx`, `api/_lib/cookPlan.js`) -- added 2026-11-22 (v1.41.0)
+
+- `npm test` covers `tests/cookPlan.test.js` (payload trimming, cache key, schedule math, oven-clash backstop, reply parsing).
+- Click-through: `/home/roni/agent/artifacts/pantry-cook-plan/click-through.mjs` (guest + a 425F sheet-pan fixture
+  recipe injected into the guest samples so an oven clash exists). It counts `/api/cook-plan` calls: reopening or
+  re-picking the same recipes must make zero new calls; ticks must survive a reload.
+- No `ANTHROPIC_API_KEY` on this machine: the real endpoint answers the "not configured" error (that is the retry-state
+  check). Plan content was checked by running the exact server prompt through the claude CLI on the same model id and
+  the real `planFromText` parser (`/tmp`-style script in the artifact folder notes). First real API call happens on Vercel.
+
 ## Images all broken at once -- check Storage billing FIRST (2026-11-08 incident)
 
 - If avatars and Storage-hosted recipe photos all break together, `curl -sD- '<a firebasestorage

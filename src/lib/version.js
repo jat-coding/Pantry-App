@@ -1,9 +1,19 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.40.0'
+export const APP_VERSION = '1.41.0'
 
 export const CHANGELOG = [
+  {
+    version: '1.41.0',
+    date: '2026-11-22',
+    changes: [
+      'Cook tab: pick several recipes and tap Cook to get one combined plan that finishes everything together. Set when you want to eat and every step gets a clock time, with what to do while something else bakes or simmers.',
+      'The plan flags clashes, like two oven temperatures with one oven, and shows the order it picked. Times the recipe never said are marked as estimates.',
+      'Ticked steps stay ticked if the app reloads. Reset or Finish when you are done. Reopening the same recipes opens the saved plan instantly.',
+      'Just one recipe? The Cook tab still has a link to continue your last recipe in Cook Mode.',
+    ],
+  },
   {
     version: '1.40.0',
     date: '2026-11-21',
