@@ -119,6 +119,11 @@ How to check work on this project for real.
   Sprouts Recipe", 21 steps: balsamic under step 14 only, cayenne under 16, black pepper under
   10): count repeated ingredient lines across all blocks = 0, and Next then Prev keeps it.
   Script: `artifacts/pantry-cook-once/click.mjs` (guest mode + injected recipe).
+- Combined Cook plan (v1.41.3): same once-only rule across the whole timeline, keyed by recipe +
+  ingredient row. Check with a real model plan (artifacts/pantry-cook-plan/plan-2-4.json via
+  `artifacts/pantry-cookplan-amounts/click.mjs`): repeated lines 0 AND every ingredient placed
+  somewhere (the model rewords steps, so a strict matcher silently drops "chicken thighs" etc.).
+  The plan uses the matcher's `{ loose: true }` mode; single Cook Mode must not.
 - After any change to `stepIngredients.js`, diff old vs new matcher output over all saved
   recipes (read-only runQuery through scripts/broker/firebase-api) and read the changed steps.
 

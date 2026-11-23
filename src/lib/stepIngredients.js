@@ -20,7 +20,22 @@ function matchName(name) {
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-export function stepIngredientIndexes(step, ingredients) {
+// Words that describe an ingredient rather than name it: never matched on their own.
+const DESCRIPTORS = new Set(('fresh large small medium chopped diced minced sliced halved quartered ' +
+  'ground whole dried boneless skinless bone unsalted salted extra virgin light dark kosher fine ' +
+  'coarse sea raw cooked frozen canned baby white red green yellow black sweet hot cold warm room ' +
+  'temperature packed softened melted grated shredded crushed peeled optional finely roughly thinly ' +
+  'brown plus more for and the with into cup cups your choice such store bought cut pieces bite size ' +
+  'style homemade leftover taste').split(' '))
+
+// options.loose (the combined Cook plan only, 2026-11-23): its steps are the model's
+// rewording ("Rub chicken", "Whisk in both sugars", "the vanilla"), so after the two
+// passes above it also (a) gives a plural last word to every ingredient sharing it
+// ("sugars" -> brown sugar AND white sugar) and (b) tries each other naming word of
+// what's still unmatched ("bone-in chicken thighs" -> "chicken"). Single-recipe Cook
+// Mode does not pass it, so its matches are unchanged.
+
+export function stepIngredientIndexes(step, ingredients, options = {}) {
   let text = ` ${(step || '').toLowerCase()} `
   const candidates = ingredients
     .map((ing, i) => ({ i, name: matchName(ing?.name) }))
@@ -45,7 +60,25 @@ export function stepIngredientIndexes(step, ingredients) {
     const fallbackRe = new RegExp(`(^|[^a-z0-9])${escape(lastWord)}(?:e?s)?(?=$|[^a-z0-9])`, 'g')
     if (!fallbackRe.test(text)) continue
     hits.add(c.i)
+    if (options.loose && new RegExp(`(^|[^a-z0-9])${escape(lastWord)}e?s(?=$|[^a-z0-9])`).test(text)) {
+      for (const o of candidates) if (!hits.has(o.i) && o.name.split(' ').pop() === lastWord) hits.add(o.i)
+    }
     claim(fallbackRe)
+  }
+  // Pass 3 (loose only): any other naming word, longest name first, on what's left.
+  if (options.loose) {
+    for (const c of candidates) {
+      if (hits.has(c.i)) continue
+      const words = c.name.split(/[^a-z]+/).filter((w) => w.length >= 3 && !DESCRIPTORS.has(w))
+        .sort((a, b) => b.length - a.length)
+      for (const w of words) {
+        const re = new RegExp(`(^|[^a-z0-9])${escape(w)}(?:e?s)?(?=$|[^a-z0-9])`, 'g')
+        if (!re.test(text)) continue
+        hits.add(c.i)
+        claim(re)
+        break
+      }
+    }
   }
   return [...hits].sort((a, b) => a - b)
 }

@@ -5,6 +5,7 @@ import { useData } from '../contexts/DataContext.jsx'
 import {
   clockToDate, defaultServeClock, formatDuration, runningDuring, schedule, selectionKey, withBuffers,
 } from '../lib/cookPlan.js'
+import { planStepNeeds } from '../lib/planIngredients.js'
 import { cachedPlan, endSession, getSession, savePlan, setSession } from '../lib/cookSession.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import { tap } from '../lib/haptics.js'
@@ -131,6 +132,9 @@ export default function CookPlan() {
   const nextId = timed?.steps.find((s) => !session.checked[s.id])?.id
   const startPassed = timed && session.mode === 'serve' && doneCount === 0 && timed.startAt < Date.now() - 60000
   const anyEstimated = bplan?.steps?.some((s) => s.estimated)
+  // Amounts under each step: each ingredient once, under the first step that uses it.
+  const needs = timed ? planStepNeeds(timed.steps, dishes) : []
+  const multi = (dishes?.length || 0) > 1
 
   return (
     <div className="animate-fadein space-y-5 pb-6" data-cook-plan>
@@ -253,7 +257,8 @@ export default function CookPlan() {
               All times are approximate and already include buffer.{anyEstimated ? ' "Guessed" means the recipe didn\'t say how long.' : ''}
             </p>
             <ol className="space-y-2">
-              {timed.steps.map((s) => {
+              {timed.steps.map((s, si) => {
+                const stepNeeds = needs[si] || []
                 const done = !!session.checked[s.id]
                 const during = runningDuring(s, bplan.steps)
                 const isNext = s.id === nextId
@@ -277,6 +282,19 @@ export default function CookPlan() {
                           <span className="truncate">{titleOf(s.recipeId)}</span>
                         </span>
                         <span className={`mt-1 block leading-snug ${done ? 'line-through' : ''}`}>{s.text}</span>
+                        {stepNeeds.length > 0 && (
+                          <span className="mt-2 block space-y-0.5 border-t border-warm/10 pt-2 text-sm" data-cook-step-needs>
+                            {stepNeeds.map((n) => (
+                              <span key={n.key} className="flex gap-2" data-cook-need={n.key}>
+                                <span className="shrink-0 font-extrabold">{n.amount || '\u2014'}</span>
+                                <span className="min-w-0">
+                                  {n.name}
+                                  {!s.recipeId && multi && <span className="text-warm-soft"> ({titleOf(n.recipeId)})</span>}
+                                </span>
+                              </span>
+                            ))}
+                          </span>
+                        )}
                         <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-warm-soft">
                           <span className="inline-flex items-center gap-1"><Timer className="h-3.5 w-3.5" />
                             about {formatDuration(s.minutes)}{s.estimated ? ', guessed' : ''}</span>
