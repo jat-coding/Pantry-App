@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useData } from '../contexts/DataContext.jsx'
 import RecipeCard from '../components/RecipeCard.jsx'
 import HelpModal from '../components/HelpModal.jsx'
+import { useToast } from '../components/Toast.jsx'
 import { CategoryFilter, SearchBar, matchesQuery, matchesCategories } from '../components/Filters.jsx'
 import { CATEGORIES, primaryCategory } from '../lib/categories.js'
 import { GridSkeleton } from '../components/Skeleton.jsx'
@@ -27,7 +28,8 @@ function totalMin(r) {
 }
 
 export default function Pantry() {
-  const { recipes, pantryIds, loadingRecipes } = useData()
+  const { recipes, pantryIds, loadingRecipes, togglePantry, canWrite } = useData()
+  const toast = useToast()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [cats, setCats] = useState([])
@@ -107,6 +109,12 @@ export default function Pantry() {
   // While searching, show every match instead of hiding some behind "See all".
   const searching = query.trim() !== ''
   const openRecipe = (id) => navigate(`/recipe/${id}`, { state: { from: '/' } })
+  // Same favorite as the detail page's heart (users/{uid}.pantryIds). The profile
+  // listener picks up the local write at once, so the row re-sorts immediately.
+  async function toggleLike(r) {
+    if (!canWrite) return toast('Log in to save recipes')
+    try { await togglePantry(r.id) } catch { toast('Could not update favorite') }
+  }
 
   return (
     <div className="animate-fadein space-y-5">
@@ -163,7 +171,7 @@ export default function Pantry() {
                   <span className="text-sm font-bold text-warm-soft">{liked.length + rest.length}</span>
                 </h2>
                 {view === 'list' ? (
-                  <RecipeListView recipes={shown} isLiked={isLiked} onOpen={openRecipe} />
+                  <RecipeListView recipes={shown} isLiked={isLiked} onOpen={openRecipe} onToggleLike={toggleLike} />
                 ) : (
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {shown.map((r) => (

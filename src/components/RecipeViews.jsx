@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { primaryCategory } from '../lib/categories.js'
 import { GridIcon, ListIcon, CategoryIcon, HeartIcon, PlusIcon } from './icons.jsx'
 import SafeImage from './SafeImage.jsx'
@@ -66,7 +67,19 @@ export function FavoritesToggle({ value, onChange }) {
 // same one-tap "Copy to Pantry" grid view already gives it, since the recipe's own
 // detail page has no pocket action -- without this, list view would be the only
 // way to lose that capability.
-export function RecipeListView({ recipes, isLiked, onOpen, showPocket = false, onPocket, pocketLabel = 'Copy to Pantry' }) {
+// onToggleLike (My Pantry only) makes the row's heart its own tap target: it flips
+// the favorite without opening the recipe. The tap area is 40x44 but uses negative
+// margins so it takes the same 16px slot as the plain heart -- the row never
+// shifts, and the heart stays right above the time.
+export function RecipeListView({ recipes, isLiked, onOpen, onToggleLike, showPocket = false, onPocket, pocketLabel = 'Copy to Pantry' }) {
+  const [popping, setPopping] = useState(null)
+  function tapHeart(e, r) {
+    e.stopPropagation()
+    e.preventDefault()
+    setPopping(r.id)
+    setTimeout(() => setPopping((p) => (p === r.id ? null : p)), 350)
+    onToggleLike(r)
+  }
   return (
     <div className="overflow-hidden rounded-2xl bg-white shadow-card">
       {/* Column header (hidden on the smallest screens) */}
@@ -102,6 +115,19 @@ export function RecipeListView({ recipes, isLiked, onOpen, showPocket = false, o
                       className="flex h-7 w-7 items-center justify-center rounded-full bg-peach text-warm transition active:scale-90"
                     >
                       <PlusIcon className="h-4 w-4" />
+                    </span>
+                  ) : onToggleLike ? (
+                    <span
+                      onClick={(e) => tapHeart(e, r)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') tapHeart(e, r) }}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={isLiked(r.id)}
+                      aria-label={isLiked(r.id) ? `Unfavorite ${r.title}` : `Favorite ${r.title}`}
+                      data-heart-toggle={r.id}
+                      className="-mx-3.5 -mb-2 -mt-4 flex h-10 w-11 items-center justify-center rounded-full text-warm transition active:scale-90"
+                    >
+                      <HeartIcon filled={isLiked(r.id)} className={`h-4 w-4 ${popping === r.id ? 'animate-pop' : ''}`} />
                     </span>
                   ) : (
                     <HeartIcon filled={isLiked(r.id)} className="h-4 w-4" emptyFill="#FAF4E8" emptyStroke="#F0EAD6" />
