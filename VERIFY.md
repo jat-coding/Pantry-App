@@ -186,3 +186,16 @@ How to check work on this project for real.
   broker and diff against every `imageUrl`/`imageUrlCompressed`/`avatarUrl` in Firestore.
 - Avatars render through `SafeImage` with the initial-letter fallback (v1.38.2), so a dead
   avatar URL shows the initial, not a broken-image glyph.
+
+## iPhone home-screen bottom edge — added after a 2026-11-27 send-back
+
+- `apple-mobile-web-app-status-bar-style` must stay `black` (opaque). With `black-translucent`
+  iOS 26.1+ leaves an unpaintable strip one status bar tall under every fixed overlay; no CSS or
+  push-down reaches it (Jacked proved this 2026-10-22). Don't re-add a `screen.height -
+  innerHeight` push-down: with an opaque bar it shoves bottom bars off the screen.
+- Full-screen overlays with a bottom bar (PDF preview etc.): run
+  `artifacts/pantry-pdf-footer-flush/measure.mjs <label> <base-url>`. It renders 390x844 (Safari-like)
+  and 390x797 standalone (opaque bar, `navigator.standalone`, screen 844) with a 34px bottom
+  inset (CDP `Emulation.setSafeAreaInsetsOverride`) and needs footer bottom == innerHeight on
+  both tabs. A plain 390x844 render passes even with the bug, so it alone proves nothing.
+- The meta is read only at Add to Home Screen: the phone check needs the icon deleted and re-added.
