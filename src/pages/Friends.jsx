@@ -11,7 +11,6 @@ import { FriendsIcon, ProfileIcon, CategoryIcon, PlusIcon, HeartIcon, TrashIcon 
 import { ViewToggle, FavoritesToggle, RecipeListView, VIEW_KEY } from '../components/RecipeViews.jsx'
 import { CATEGORIES, primaryCategory } from '../lib/categories.js'
 import { useScrollLock } from '../lib/useScrollLock.js'
-import { useStandaloneBottomGap } from '../lib/useStandaloneBottomGap.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import { useGoBack } from '../lib/useGoBack.js'
 import * as fs from '../lib/firestore.js'
@@ -519,7 +518,6 @@ function FriendProfile({ friend, onClose, onPocket, onRemove, me, myFriendIds, i
   // they hearted), not yours, so it reads as their curated list. pantryIds is already
   // on the friend's user doc that DataContext loaded, so no extra read.
   const [show, setShow] = useState('all')
-  const bottomGap = useStandaloneBottomGap()
   useEffect(() => {
     setRecipes(fs.peekFriendRecipes(friend.id))
     let alive = true
@@ -574,10 +572,9 @@ function FriendProfile({ friend, onClose, onPocket, onRemove, me, myFriendIds, i
     // Every edge respects the phone's safe areas (notch/Dynamic Island on top, home
     // indicator on the bottom, rounded corners on the sides in landscape) — without
     // these, content slides under the status bar and past the bottom of the screen.
-    // `bottom` reaches over the strip iOS home-screen apps leave under fixed overlays
-    // (see useStandaloneBottomGap, same fix as PdfPreview): without it the page stops
-    // ~59px short of the screen with a bare cream band below the cut-off recipes.
-    <div className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain bg-eggshell" style={{ bottom: -bottomGap }}>
+    // The bottom reaches the real screen edge because the home-screen app's status bar
+    // is opaque (index.html); see PdfPreview for why `black-translucent` can't.
+    <div className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain bg-eggshell">
       {/* Sticky header: the back button stays reachable at the top-left however far
           you've scrolled, so no separate floating button is needed. */}
       <header className="sticky top-0 z-10 border-b border-warm/10 bg-eggshell/95 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 backdrop-blur">

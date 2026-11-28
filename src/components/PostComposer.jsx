@@ -10,7 +10,6 @@ import { CATEGORIES, primaryCategory } from '../lib/categories.js'
 import { CAPTION_MAX, matchesRecipeSearch } from '../lib/socialFeed.js'
 import { uploadImage } from '../lib/storage.js'
 import { useScrollLock } from '../lib/useScrollLock.js'
-import { useStandaloneBottomGap } from '../lib/useStandaloneBottomGap.js'
 import * as fs from '../lib/firestore.js'
 
 // Recipes whose stored category isn't one of CATEGORIES land here. Matches Pantry.jsx.
@@ -26,7 +25,6 @@ export default function PostComposer({ file, onChangeFile, onClose, onPosted }) 
   const { user, profile } = useAuth()
   const { recipes } = useData()
   const toast = useToast()
-  const bottomGap = useStandaloneBottomGap()
   useScrollLock()
 
   const [preview, setPreview] = useState('')
@@ -85,7 +83,7 @@ export default function PostComposer({ file, onChangeFile, onClose, onPosted }) 
   // Portaled to <body> for the same reason as FriendProfile's overlay: a fixed overlay
   // inside the page's fade-in animation would behave like `absolute` on some phones.
   return createPortal(
-    <div className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain bg-eggshell" style={{ bottom: -bottomGap }}
+    <div className="fixed inset-0 z-[70] overflow-y-auto overscroll-contain bg-eggshell"
       role="dialog" aria-label="New post">
       <header className="sticky top-0 z-10 border-b border-warm/10 bg-eggshell/95 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">

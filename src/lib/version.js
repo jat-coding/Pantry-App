@@ -1,9 +1,17 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.40.1'
+export const APP_VERSION = '1.40.3'
 
 export const CHANGELOG = [
+  {
+    version: '1.40.3',
+    date: '2026-11-27',
+    changes: [
+      'PDF preview: the Close and Share bar now sits right on the bottom edge of the iPhone screen, on both Full page and Index card, with no empty strip below it. The same fix reaches the bottom of a friend\'s pantry and the New Post screen.',
+      'Home-screen app: the status bar at the top is now solid black. This is what lets screens reach the real bottom edge on iOS 26. To get it, delete the Pantry icon and add it to the Home Screen again.',
+    ],
+  },
   {
     version: '1.40.1',
     date: '2026-11-23',
