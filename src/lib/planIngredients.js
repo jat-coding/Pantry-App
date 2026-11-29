@@ -12,6 +12,7 @@
 // Display only: nothing here writes to a recipe or to the cached plan.
 
 import { stepIngredientIndexes } from './stepIngredients.js'
+import { ingredientIdentity, joinAmounts, onceAcrossSteps } from './stepNeedsOnce.js'
 import { abbreviateUnit, defaultUnitFor, displayQtyIn, formatQty } from './scaling.js'
 
 // An ingredient's amount as Cook Mode shows it for a row nobody has switched:
@@ -26,25 +27,38 @@ export function cookAmountText(ing) {
 }
 
 // steps: plan steps ({ recipeId, text }) in timeline order. dishes: the picked recipes.
-// Returns one list per step: [{ key, recipeId, amount, name }].
+// Returns one list per step: [{ key, recipeId, amount, name }]. The final once-only pass is
+// the shared onceAcrossSteps (stepNeedsOnce.js), keyed by recipe + normalized ingredient
+// identity, so the same ingredient in one dish never shows under two plan steps even when
+// it is written as two rows or the model rewords it.
 export function planStepNeeds(steps, dishes) {
   const byId = new Map((dishes || []).map((d) => [String(d.id), d]))
-  const seen = new Set()
-  return (steps || []).map((s) => {
+  const rows = new Map()
+  const row = (d, k) => {
+    const key = `${d.id}:${k}`
+    if (!rows.has(key)) rows.set(key, { key, recipeId: String(d.id), ing: (d.ingredients || [])[k] })
+    return rows.get(key)
+  }
+  const pool = []
+  for (const d of byId.values()) (d.ingredients || []).forEach((ing, k) => { if (ing?.name) pool.push(row(d, k)) })
+  const candidates = (steps || []).map((s) => {
     const rid = String(s?.recipeId || '')
-    const pool = rid && byId.has(rid) ? [byId.get(rid)] : (rid ? [] : [...byId.values()])
+    const dishPool = rid && byId.has(rid) ? [byId.get(rid)] : (rid ? [] : [...byId.values()])
     const out = []
-    for (const d of pool) {
+    for (const d of dishPool) {
       const ings = d.ingredients || []
       for (const k of stepIngredientIndexes(s?.text || '', ings, { loose: true })) {
-        const ing = ings[k]
-        if (!ing?.name) continue
-        const key = `${d.id}:${k}`
-        if (seen.has(key)) continue
-        seen.add(key)
-        out.push({ key, recipeId: String(d.id), amount: cookAmountText(ing), name: ing.name })
+        if (ings[k]?.name) out.push(row(d, k))
       }
     }
     return out
   })
+  const identityOf = (r) => (r.ing?.name ? `${r.recipeId}:${ingredientIdentity(r.ing.name)}` : '')
+  return onceAcrossSteps(candidates, identityOf, pool).map((lines) => lines.map((line) => ({
+    key: line.items[0].key,
+    identity: line.id,
+    recipeId: line.items[0].recipeId,
+    amount: joinAmounts(line.items.map((r) => cookAmountText(r.ing))),
+    name: line.items[0].ing.name,
+  })))
 }

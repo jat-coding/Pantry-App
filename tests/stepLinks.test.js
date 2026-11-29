@@ -6,7 +6,6 @@ import assert from 'node:assert/strict'
 import {
   cleanStepLinks, remapStepLinks, keepMap, toggleStepLink, clearStepLink, explicitStepLink,
   linksAfterRemoveIngredient, linksAfterRemoveStep, linksAfterSwapSteps,
-  firstUseOnly,
 } from '../src/lib/stepLinks.js'
 import { sanitizeRecipe } from '../src/lib/recipeShape.js'
 import { stepIngredientIndexes } from '../src/lib/stepIngredients.js'
@@ -165,29 +164,6 @@ test('sanitize re-points links past empty steps it drops on load', () => {
   })
   assert.deepEqual(r.instructions, ['two', 'four'])
   assert.deepEqual(r.stepIngredientLinks, { 0: [1], 1: [0, 1] })
-})
-
-test('firstUseOnly: an ingredient shows only under the first step that uses it', () => {
-  // The 11/22 Brussels sprouts case: steps 14 and 15 both link balsamic vinegar (row 2).
-  const lists = [[0], [0, 1], [0, 1, 2], [2], [3, 4], []]
-  assert.deepEqual(firstUseOnly(lists), [[0], [1], [2], [], [3, 4], []])
-})
-
-test('firstUseOnly: does not touch the input lists (display-only)', () => {
-  const lists = [[1, 2], [2]]
-  const copy = JSON.parse(JSON.stringify(lists))
-  firstUseOnly(lists)
-  assert.deepEqual(lists, copy)
-})
-
-test('firstUseOnly: same ingredient in two recipes of a combined plan stays twice', () => {
-  const lists = [['a:2'], ['b:2'], ['a:2', 'b:0'], ['b:2']]
-  assert.deepEqual(firstUseOnly(lists), [['a:2'], ['b:2'], ['b:0'], []])
-})
-
-test('firstUseOnly: tolerates missing input', () => {
-  assert.deepEqual(firstUseOnly(undefined), [])
-  assert.deepEqual(firstUseOnly([null, [1], [1]]), [[], [1], []])
 })
 
 test('stepIngredientIndexes: a full name beats another ingredient\'s last-word fallback', () => {

@@ -9,7 +9,8 @@ import { recordOpened } from '../lib/cookLaunch.js'
 import { useToast } from '../components/Toast.jsx'
 import { formatIngredient, formatQty, abbreviateUnit, compatibleUnits, convertQty, parseQty, defaultUnitFor, displayQtyIn, isKitchenRounded } from '../lib/scaling.js'
 import { stepIngredientIndexes } from '../lib/stepIngredients.js'
-import { cleanStepLinks, explicitStepLink, firstUseOnly } from '../lib/stepLinks.js'
+import { cleanStepLinks, explicitStepLink } from '../lib/stepLinks.js'
+import { ingredientIdentity, joinAmounts, onceAcrossSteps } from '../lib/stepNeedsOnce.js'
 import { aisleFor, getCategories, primaryCategory } from '../lib/categories.js'
 import { EditIcon, TrashIcon, HeartIcon, CategoryIcon, ShareIcon } from '../components/icons.jsx'
 import { RecipeDetailSkeleton } from '../components/Skeleton.jsx'
@@ -147,12 +148,17 @@ export default function RecipeDetail() {
   const inPantry = isInPantry(recipe.id)
   const stepLinks = cleanStepLinks(recipe.stepIngredientLinks, recipe.instructions.length, scaledIngredients.length)
   // Cook Mode: the amounts each step calls for, under its text. His own picks from the
-  // editor when the step has any, else the ones its text names. Each ingredient shows
-  // only under the first step that uses it (later steps that link it don't repeat it).
+  // editor when the step has any, else the ones its text names. onceAcrossSteps (the
+  // shared final pass, stepNeedsOnce.js) keeps each ingredient, by normalized identity,
+  // under only the first step that uses it; rows of the same ingredient fold into one line.
+  const ingIdentity = (k) => (scaledIngredients[k]?.name ? ingredientIdentity(scaledIngredients[k].name) : '')
   const stepNeeds = cookMode
-    ? firstUseOnly(recipe.instructions.map((step, i) =>
-        (explicitStepLink(stepLinks, i) ?? stepIngredientIndexes(step, scaledIngredients))
-          .filter((k) => scaledIngredients[k]?.name)))
+    ? onceAcrossSteps(
+        recipe.instructions.map((step, i) =>
+          explicitStepLink(stepLinks, i) ?? stepIngredientIndexes(step, scaledIngredients)),
+        ingIdentity,
+        scaledIngredients.map((_, k) => k),
+      )
     : []
   const isOwner = user && recipe.authorId === user.uid
   const scaledServings = formatQty((recipe.servings || 1) * factor)
@@ -493,10 +499,12 @@ export default function RecipeDetail() {
                   <span className={cookMode ? 'text-lg leading-relaxed' : ''}>{step}</span>
                   {needs.length > 0 && (
                     <ul className={`mt-2 space-y-0.5 border-t pt-2 text-sm ${active ? 'border-warm/15' : 'border-warm/10'}`}>
-                      {needs.map((k) => (
-                        <li key={k} className="flex gap-2">
-                          <span className="shrink-0 font-extrabold">{amountText(scaledIngredients[k], k) || '\u2014'}</span>
-                          <span className="min-w-0">{scaledIngredients[k].name}</span>
+                      {needs.map((line) => (
+                        <li key={line.id} className="flex gap-2" data-step-need={line.id}>
+                          <span className="shrink-0 font-extrabold">
+                            {joinAmounts(line.items.map((k) => amountText(scaledIngredients[k], k))) || '\u2014'}
+                          </span>
+                          <span className="min-w-0">{scaledIngredients[line.items[0]].name}</span>
                         </li>
                       ))}
                     </ul>

@@ -144,3 +144,21 @@ under step 14 and again under step 15; sprouts and bacon also re-showed under st
 count ingredient lines across all step blocks; every ingredient appears at most once, under its
 first step. Also: any ordering rule layered on the text matcher (first-use-only) surfaces wrong
 matches, so eyeball where each ingredient lands, not just the count.
+
+## 2026-11-29 — Ingredients still repeated under steps, 3rd round (v1.41.3 -> v1.41.4)
+
+Task card: `tasks/2026-11-29-step-ingredients-once-identity.md`.
+
+**What came back wrong**: "ingredients still show under more than one step", Maple Sea Salt
+Banana Bread: maple syrup under the buttermilk step and again under the pour-syrup-on-top step.
+
+**What was actually going on**: the live app (prod and local main, v1.40.x) never got the 11/22
+once-only fix; it lives only on the unpushed Cook Mode branch. Rendered with main's code his
+banana bread shows maple syrup under steps 7 and 9 and flaky sea salt under 5 and 10. The branch
+fix itself keyed by ingredient ROW, so the same ingredient written as two rows (16 of his 154
+recipes, e.g. "avocado oil (for chicken)" + "(for scallion sauce)", "salt" + "salt, to taste")
+could still repeat.
+
+**Check that would have caught it**: before calling a repeat bug fixed, check WHICH build he is
+looking at (prod bundle version vs the branch) and say plainly if the fix is unpushed. Dedupe by
+normalized ingredient identity, not row index, in ONE shared pass both views render from.

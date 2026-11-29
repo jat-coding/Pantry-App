@@ -124,6 +124,15 @@ How to check work on this project for real.
   `artifacts/pantry-cookplan-amounts/click.mjs`): repeated lines 0 AND every ingredient placed
   somewhere (the model rewords steps, so a strict matcher silently drops "chicken thighs" etc.).
   The plan uses the matcher's `{ loose: true }` mode; single Cook Mode must not.
+- v1.41.4 (2026-11-29, 3rd round): the once-only rule is ONE shared pass,
+  `src/lib/stepNeedsOnce.js` `onceAcrossSteps`, keyed by normalized ingredient identity
+  (`ingredientIdentity`: ignores qty, case, plural, "Grade A", prep words; keeps brown vs white
+  sugar, sea salt vs salt apart). Both views render only its output; rows of one ingredient fold
+  into one line with both amounts. `tests/stepNeedsOnce.test.js` has the maple syrup + balsamic
+  cases and a guard that every page matching steps to ingredients calls `onceAcrossSteps`. Real
+  render check: `artifacts/pantry-dedupe-r3/click.mjs` (banana bread + Brussels sprouts in Cook
+  Mode and a real model plan), repeats counted by identity, must be 0. Also check which build he
+  is on: the fix is not live until pushed.
 - After any change to `stepIngredients.js`, diff old vs new matcher output over all saved
   recipes (read-only runQuery through scripts/broker/firebase-api) and read the changed steps.
 

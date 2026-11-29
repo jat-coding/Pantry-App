@@ -1,9 +1,16 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.41.3'
+export const APP_VERSION = '1.41.4'
 
 export const CHANGELOG = [
+  {
+    version: '1.41.4',
+    date: '2026-11-29',
+    changes: [
+      'Cook Mode and the Cook plan: an ingredient now shows once even when a recipe names it two ways or lists it twice (like Grade A maple syrup used in the batter and again poured on top). If it is listed as two amounts, both amounts show together under the first step.',
+    ],
+  },
   {
     version: '1.41.3',
     date: '2026-11-23',
