@@ -1,0 +1,112 @@
+{
+ "id": "Qe4EykdvE5GYYx2XIy7V",
+ "postedAt": "2026-11-09T02:30:30.426Z",
+ "ingredients": [
+  {
+   "qty": 6,
+   "unit": "oz",
+   "name": "softened unsalted butter"
+  },
+  {
+   "qty": 7.875,
+   "unit": "oz",
+   "name": "brown sugar"
+  },
+  {
+   "qty": 2.5,
+   "unit": "oz",
+   "name": "white sugar"
+  },
+  {
+   "qty": 12,
+   "unit": "oz",
+   "name": "mashed banana"
+  },
+  {
+   "qty": 2,
+   "unit": "",
+   "name": "eggs"
+  },
+  {
+   "qty": 0.25,
+   "unit": "oz",
+   "name": "vanilla paste"
+  },
+  {
+   "qty": 0.25,
+   "unit": "oz",
+   "name": "molasses"
+  },
+  {
+   "qty": 8.8,
+   "unit": "oz",
+   "name": "all-purpose flour"
+  },
+  {
+   "qty": 0.18,
+   "unit": "oz",
+   "name": "baking soda"
+  },
+  {
+   "qty": 0.18,
+   "unit": "oz",
+   "name": "salt"
+  },
+  {
+   "qty": 4,
+   "unit": "fl oz",
+   "name": "buttermilk"
+  },
+  {
+   "qty": 2,
+   "unit": "fl oz",
+   "name": "Grade A maple syrup"
+  },
+  {
+   "qty": 1,
+   "unit": "tsp",
+   "name": "flaky sea salt"
+  }
+ ],
+ "authorName": "Jat",
+ "videoUrl": "",
+ "createdAt": "2026-09-23T05:48:27.062Z",
+ "servings": 4,
+ "title": "Maple Sea Salt Banana Bread",
+ "cookTime": {
+  "unit": "min",
+  "value": 60
+ },
+ "stepIngredientLinks": {
+  "6": [
+   10,
+   11
+  ]
+ },
+ "instructions": [
+  "Preheat the oven to 325\u00b0F. Lightly spray a standard loaf pan and line it with parchment.",
+  "In a stand mixer or large bowl, cream the softened unsalted butter with the brown sugar and white sugar until combined and fluffy.",
+  "Add the mashed banana and mix until combined.",
+  "Add the eggs, vanilla paste, and molasses, then mix again. The batter will look split \u2014 don't worry!",
+  "In a separate bowl, whisk together the all-purpose flour, baking soda, and salt.",
+  "Add the dry ingredients to the wet ingredients and mix to combine.",
+  "Add the buttermilk half at a time, mixing thoroughly after each addition. Then add the maple syrup.",
+  "Pour the batter into the prepared loaf pan. Bake at 325\u00b0F until deeply golden and firm to the touch, with an internal temperature of 200\u2013205\u00b0F, starting to check around the 60-minute mark.",
+  "Remove from the oven and immediately pour the maple syrup over the top. It absorbs quickly, so pour and spread with a pastry brush in small sections.",
+  "Sprinkle the flaky sea salt over the top and let cool completely before slicing."
+ ],
+ "imageUrl": "https://firebasestorage.googleapis.com/v0/b/recipe-app-920c3.firebasestorage.app/o/recipes%2FD6stCxukpXPGII06udvf1fXUPpc2%2F1790142518836-dibk4zy6sjs.jpg?alt=media&token=1923af19-f1d7-4233-b173-01d375064f0a",
+ "prepTime": {
+  "unit": "min",
+  "value": 15
+ },
+ "isPublic": false,
+ "categories": [
+  "Breakfast",
+  "Snacks"
+ ],
+ "sourceUrl": "",
+ "postedToFeed": true,
+ "authorId": "D6stCxukpXPGII06udvf1fXUPpc2",
+ "category": "Breakfast"
+}
