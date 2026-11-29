@@ -1,9 +1,17 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.41.6'
+export const APP_VERSION = '1.41.7'
 
 export const CHANGELOG = [
+  {
+    version: '1.41.7',
+    date: '2026-12-10',
+    changes: [
+      'List view: tap the heart on any recipe row to favorite or unfavorite it without opening the recipe. Favorites jump to the top of their category, and unfavoriting puts the recipe back in its usual spot.',
+      'PDF preview: the title bar at the top and the button bar at the bottom are solid white instead of frosted glass, so the text is sharp.',
+    ],
+  },
   {
     version: '1.41.6',
     date: '2026-12-10',

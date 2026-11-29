@@ -195,3 +195,9 @@ parens are dropped except "(for ...)", "(optional)", "(up to N)" and "(8 oz each
 **Check that would have caught it**: run the repair dry-run over his live recipes and grep the
 result for any name still containing "(" plus a size unit or a sentence; every hit must be a
 kept label.
+
+## 2026-11-29 — PDF preview header blurry (v1.40.3 -> v1.40.4)
+
+**What came back wrong** (IMG_1181): the PDF PREVIEW label and recipe title at the top looked blurry.
+**Cause**: the header and footer bars used `bg-white/95 backdrop-blur` (frosted glass) over an opaque eggshell overlay, so the blur filter was applied for nothing and soft-rendered the text on iOS. Fix: solid `bg-white`, no backdrop-filter, this sheet only.
+**Check that would have caught it**: for any top/bottom bar, computed `backdrop-filter`/`filter` must be `none` on the text and its ancestors (Playwright, 390px).
