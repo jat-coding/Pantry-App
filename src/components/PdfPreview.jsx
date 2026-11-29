@@ -50,7 +50,7 @@ export default function PdfPreview({ file, pages, title, size, aspect, building,
   return createPortal(
     <div className="fixed inset-0 z-[90] flex flex-col bg-eggshell animate-fadein"
       role="dialog" aria-modal="true" aria-label="PDF preview">
-      <div className="flex items-center justify-between gap-3 border-b border-warm/10 bg-white/95 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] backdrop-blur">
+      <div className="flex items-center justify-between gap-3 border-b border-warm/10 bg-white px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)]">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-wide text-warm-soft">PDF preview</p>
           <p className="truncate font-bold">{title}</p>
@@ -59,7 +59,7 @@ export default function PdfPreview({ file, pages, title, size, aspect, building,
           <X className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
-      <div className="border-b border-warm/10 bg-white/95 px-4 py-2">
+      <div className="border-b border-warm/10 bg-white px-4 py-2">
         <div className="mx-auto flex max-w-2xl rounded-2xl bg-eggshell p-1" role="group" aria-label="PDF size">
           {SIZES.map(([s, label]) => {
             const on = (building || size) === s
@@ -86,7 +86,7 @@ export default function PdfPreview({ file, pages, title, size, aspect, building,
           ))}
         </div>
       </div>
-      <div className="flex gap-3 border-t border-warm/10 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+      <div className="flex gap-3 border-t border-warm/10 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button onClick={onClose} className="btn-ghost flex-1">Close</button>
         <button onClick={share} className="btn-peach flex-1"><ShareIcon className="h-5 w-5" />Share</button>
       </div>
