@@ -3,7 +3,6 @@ import { X } from 'lucide-react'
 import { ShareIcon } from './icons.jsx'
 import { useToast } from './Toast.jsx'
 import { useScrollLock } from '../lib/useScrollLock.js'
-import { useStandaloneBottomGap } from '../lib/useStandaloneBottomGap.js'
 
 // Full-screen look at a recipe PDF before it goes anywhere. Shows each page as the
 // exact image that was put into the PDF (an <iframe> of the PDF only ever shows page
@@ -16,7 +15,6 @@ const SIZES = [['page', 'Full page'], ['card', 'Index card']]
 
 export default function PdfPreview({ file, pages, title, size, aspect, building, onSizeChange, onClose }) {
   useScrollLock()
-  const bottomGap = useStandaloneBottomGap()
   const toast = useToast()
 
   async function share() {
@@ -44,11 +42,13 @@ export default function PdfPreview({ file, pages, title, size, aspect, building,
 
   // Portaled to <body>, like the friend overlay: a `fixed` element nested in the page
   // would be sized by any ancestor transform (the page's fade-in has one) instead of
-  // the screen. `bottom` reaches over the strip iOS home-screen apps leave under
-  // fixed overlays (see useStandaloneBottomGap), so the button bar sits on the real
-  // bottom edge.
+  // the screen. The button bar is the overlay's last row, so with `inset-0` it ends on
+  // the real bottom edge; its bottom padding is the home-indicator inset and nothing
+  // more (0.75rem floor where there is no inset). The home-screen app's status bar is
+  // opaque (index.html) because with `black-translucent` iOS 26.1+ leaves a strip one
+  // status bar tall under every overlay that no CSS can paint (2026-11-27 fix).
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex flex-col bg-eggshell animate-fadein" style={{ bottom: -bottomGap }}
+    <div className="fixed inset-0 z-[90] flex flex-col bg-eggshell animate-fadein"
       role="dialog" aria-modal="true" aria-label="PDF preview">
       <div className="flex items-center justify-between gap-3 border-b border-warm/10 bg-white/95 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+0.5rem)] backdrop-blur">
         <div className="min-w-0">
@@ -86,7 +86,7 @@ export default function PdfPreview({ file, pages, title, size, aspect, building,
           ))}
         </div>
       </div>
-      <div className="flex gap-3 border-t border-warm/10 bg-white/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur">
+      <div className="flex gap-3 border-t border-warm/10 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
         <button onClick={onClose} className="btn-ghost flex-1">Close</button>
         <button onClick={share} className="btn-peach flex-1"><ShareIcon className="h-5 w-5" />Share</button>
       </div>

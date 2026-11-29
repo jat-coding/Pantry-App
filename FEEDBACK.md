@@ -162,3 +162,18 @@ could still repeat.
 **Check that would have caught it**: before calling a repeat bug fixed, check WHICH build he is
 looking at (prod bundle version vs the branch) and say plainly if the fix is unpushed. Dedupe by
 normalized ingredient identity, not row index, in ONE shared pass both views render from.
+
+## 2026-11-27 — PDF preview Close/Share bar still short of the bottom (v1.25.1 -> v1.40.3)
+
+**What came back wrong** (IMG_1144, Index card tab, installed home-screen app): the footer
+ended ~59pt above the screen edge with a beige strip under it. The v1.25.1 fix
+(`useStandaloneBottomGap`, push the overlay down by `screen.height - innerHeight`) passed in
+headless Chromium, where the bug can't happen, and did not close it on his phone. Jacked had
+already proven (2026-10-22, locked) that this push-down fails and that the strip under a
+`black-translucent` home-screen app is unpaintable.
+
+**Fix:** opaque `black` status bar (Jacked's locked fix), push-down hook removed everywhere,
+footer padding = safe-area inset only.
+
+**Check that would have caught it** (added to VERIFY.md): a desktop render with full height
+can't show this bug; check the status-bar meta and render the opaque-bar standalone case.
