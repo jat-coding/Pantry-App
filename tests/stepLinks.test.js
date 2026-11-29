@@ -2,10 +2,12 @@
 // position, so every delete/reorder/save-time blank drop must re-point them.
 // Run: npm test
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import {
   cleanStepLinks, remapStepLinks, keepMap, toggleStepLink, clearStepLink, explicitStepLink,
   linksAfterRemoveIngredient, linksAfterRemoveStep, linksAfterSwapSteps,
+  firstUseOnly,
 } from '../src/lib/stepLinks.js'
 import { sanitizeRecipe } from '../src/lib/recipeShape.js'
 import { stepIngredientIndexes } from '../src/lib/stepIngredients.js'
@@ -164,4 +166,54 @@ test('sanitize re-points links past empty steps it drops on load', () => {
   })
   assert.deepEqual(r.instructions, ['two', 'four'])
   assert.deepEqual(r.stepIngredientLinks, { 0: [1], 1: [0, 1] })
+})
+
+test('firstUseOnly: an ingredient shows only under the first step that uses it', () => {
+  // The 11/22 Brussels sprouts case: steps 14 and 15 both link balsamic vinegar (row 2).
+  const lists = [[0], [0, 1], [0, 1, 2], [2], [3, 4], []]
+  assert.deepEqual(firstUseOnly(lists), [[0], [1], [2], [], [3, 4], []])
+})
+
+test('firstUseOnly: does not touch the input lists (display-only)', () => {
+  const lists = [[1, 2], [2]]
+  const copy = JSON.parse(JSON.stringify(lists))
+  firstUseOnly(lists)
+  assert.deepEqual(lists, copy)
+})
+
+test('firstUseOnly: same ingredient in two recipes of a combined plan stays twice', () => {
+  const lists = [['a:2'], ['b:2'], ['a:2', 'b:0'], ['b:2']]
+  assert.deepEqual(firstUseOnly(lists), [['a:2'], ['b:2'], ['b:0'], []])
+})
+
+test('firstUseOnly: tolerates missing input', () => {
+  assert.deepEqual(firstUseOnly(undefined), [])
+  assert.deepEqual(firstUseOnly([null, [1], [1]]), [[], [1], []])
+})
+
+test('stepIngredientIndexes: a full name beats another ingredient\'s last-word fallback', () => {
+  // The Brussels sprouts recipe: step 10 names black pepper; cayenne pepper must not steal it.
+  const ings = [{ name: 'salt' }, { name: 'black pepper' }, { name: 'garlic powder' }, { name: 'cayenne pepper (optional)' }]
+  assert.deepEqual(stepIngredientIndexes('Add the salt, black pepper, and garlic powder. Toss well to coat.', ings), [0, 1, 2])
+  assert.deepEqual(stepIngredientIndexes('Stir in the maple syrup, brown sugar, and cayenne pepper.', ings), [3])
+  // Fallback still works when the full name isn't there.
+  assert.deepEqual(stepIngredientIndexes('Simmer the pepper mix.', [{ name: 'black pepper' }]), [0])
+})
+
+// 2026-11-29: Maple Sea Salt Banana Bread (his real shape). Step 7 has an explicit link
+// [buttermilk, maple]; step 9 has none and text-matches "maple syrup" again. The maple
+// row must render under step 7 only.
+test('Maple Sea Salt Banana Bread: maple syrup shows under step 7 only, saved links untouched', () => {
+  const recipe = JSON.parse(readFileSync(new URL('./fixtures/maple-banana-bread.json', import.meta.url), 'utf8'))
+  const before = JSON.stringify(recipe.stepIngredientLinks)
+  const links = cleanStepLinks(recipe.stepIngredientLinks, recipe.instructions.length, recipe.ingredients.length)
+  const lists = firstUseOnly(recipe.instructions.map((step, i) =>
+    explicitStepLink(links, i) ?? stepIngredientIndexes(step, recipe.ingredients)))
+  const maple = recipe.ingredients.findIndex((x) => /maple/i.test(x.name))
+  assert.ok(lists[6].includes(maple))
+  assert.equal(lists.filter((l) => l.includes(maple)).length, 1)
+  assert.ok(!lists[8].includes(maple))
+  const all = lists.flat()
+  assert.equal(new Set(all).size, all.length)
+  assert.equal(JSON.stringify(recipe.stepIngredientLinks), before)
 })

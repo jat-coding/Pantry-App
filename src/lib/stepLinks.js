@@ -88,3 +88,18 @@ export function explicitStepLink(links, s) {
   const list = links && typeof links === 'object' ? links[s] : undefined
   return Array.isArray(list) ? list : null
 }
+
+// Cook view display rule (2026-11-22): each ingredient shows under the FIRST step that
+// uses it, never again under a later one. `lists` is one array of ingredient keys per
+// step, in step order; returns the same shape with repeats dropped. Display-only: the
+// saved links are not touched. Keys can be anything comparable with a Set, so a
+// combined multi-recipe plan can key by recipe + ingredient row ("r1:3") and keep the
+// same ingredient name from two different recipes as two separate rows.
+export function firstUseOnly(lists) {
+  const seen = new Set()
+  return (lists || []).map((list) => (list || []).filter((k) => {
+    if (seen.has(k)) return false
+    seen.add(k)
+    return true
+  }))
+}

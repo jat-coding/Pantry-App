@@ -117,3 +117,37 @@ is a single threshold on the real quantity (>= 1/4 cup = cup, below = tbsp/tsp),
 "how close is it to a round fraction" tolerance — test an amount that's meaningfully
 above 1/4 cup but not near any exact 1/4 or 1/3 landmark (like 3 fl oz / 0.375 cup) and
 confirm it still shows as cup.
+
+## 2026-11-27 — PDF preview Close/Share bar still short of the bottom (v1.25.1 -> v1.40.3)
+
+**What came back wrong** (IMG_1144, Index card tab, installed home-screen app): the footer
+ended ~59pt above the screen edge with a beige strip under it. The v1.25.1 fix
+(`useStandaloneBottomGap`, push the overlay down by `screen.height - innerHeight`) passed in
+headless Chromium, where the bug can't happen, and did not close it on his phone. Jacked had
+already proven (2026-10-22, locked) that this push-down fails and that the strip under a
+`black-translucent` home-screen app is unpaintable.
+
+**Fix:** opaque `black` status bar (Jacked's locked fix), push-down hook removed everywhere,
+footer padding = safe-area inset only.
+
+**Check that would have caught it** (added to VERIFY.md): a desktop render with full height
+can't show this bug; check the status-bar meta and render the opaque-bar standalone case.
+**What was missing:** v1.41.0 scheduled the model's raw durations back-to-back against the
+eat-at time, so any slow step made dinner late, and the times read as exact.
+
+**Check that would have caught it** (added to VERIFY.md): any timed plan for real-world
+cooking must pad durations, finish before the target time with visible slack, and show
+times as approximate. Check Food ready is earlier than eat-at and the buffer is shown.
+
+## 2026-11-22 — Cook Mode repeated an ingredient under every step that used it (v1.41.1 -> v1.41.2)
+
+Task card: `tasks/2026-11-22-cook-ingredients-once.md`.
+
+**What came back wrong** (1:46PM, Cook Mode screenshot, Brussels sprouts Step 14/21):
+"Ingredients should only be mentioned once in instructions". Balsamic vinegar (3 tbsp) showed
+under step 14 and again under step 15; sprouts and bacon also re-showed under step 14.
+
+**Check that would have caught it** (added to VERIFY.md): in Cook Mode on a long real recipe,
+count ingredient lines across all step blocks; every ingredient appears at most once, under its
+first step. Also: any ordering rule layered on the text matcher (first-use-only) surfaces wrong
+matches, so eyeball where each ingredient lands, not just the count.

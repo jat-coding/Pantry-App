@@ -112,6 +112,16 @@ How to check work on this project for real.
 - iPhone viewport width (390px) — this is a phone-first app; also sanity-check desktop
   width since there's a sidebar layout at `sm:` breakpoint.
 
+## Cook Mode step ingredients — added after a 2026-11-22 send-back
+
+- Each ingredient shows under the FIRST step that uses it and never again (display-only;
+  saved `stepIngredientLinks` untouched). Check on a long real recipe (his "The Best Brussels
+  Sprouts Recipe", 21 steps: balsamic under step 14 only, cayenne under 16, black pepper under
+  10): count repeated ingredient lines across all blocks = 0, and Next then Prev keeps it.
+  Script: `artifacts/pantry-cook-once/click.mjs` (guest mode + injected recipe).
+- After any change to `stepIngredients.js`, diff old vs new matcher output over all saved
+  recipes (read-only runQuery through scripts/broker/firebase-api) and read the changed steps.
+
 ## Recipe PDF export (`src/lib/recipePdf.jsx`) — added after a 2026-10-17 send-back
 
 - Generate a PDF for a recipe that has a real Firebase-Storage photo (not just a recipe
