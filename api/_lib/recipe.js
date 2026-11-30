@@ -6,7 +6,7 @@
 // never sent to the browser.
 
 import Anthropic from '@anthropic-ai/sdk'
-import { isIngredientHeading } from './ingredientHeading.js'
+import { dropHeadingsLabelRepeats } from './ingredientHeading.js'
 import { blankZeroQty, cleanIngredientName, cleanStep, isStepHeading, liftAmountFromName } from './recipeText.js'
 
 // Same model as the Cook plan (api/_lib/cookPlan.js COOK_PLAN_MODEL on the Cook branch).
@@ -82,6 +82,7 @@ const INSTRUCTIONS =
   'butter is exactly 1/2 cup (8 tbsp, 4 oz, ' +
   '113 g) -- never 1/4 cup. When a source gives butter in sticks, either keep unit ' +
   '"stick" with that qty, or convert using 1 stick = 0.5 cup. ' +
+  'When the same ingredient is used in separate parts of the recipe (garlic in the dressing and again in the garlic butter), keep one row per part and end each name with the part in parentheses, e.g. "garlic, minced (for dressing)"; never merge them or drop one. ' +
   'Every ingredients entry must be a real ingredient: never emit a section heading ' +
   '("Ingredients", "For the sauce", "Topping:") as an ingredient. ' +
   'Clean up each ingredient name so it reads as it would in a cookbook: keep the ' +
@@ -220,12 +221,12 @@ export function coerceRecipe(r) {
     unit: t?.unit === 'hr' ? 'hr' : 'min',
   })
   const ingredients = Array.isArray(o.ingredients)
-    ? o.ingredients.map((i) => liftAmountFromName({
+    ? dropHeadingsLabelRepeats(o.ingredients.map((i) => liftAmountFromName({
         // The schema forces a number, so "no amount" arrives as 0: store it blank.
         qty: Number.isFinite(Number(i?.qty)) ? blankZeroQty(i.qty) : '',
         unit: typeof i?.unit === 'string' ? i.unit.trim() : '',
         name: cleanIngredientName(typeof i?.name === 'string' ? i.name : String(i?.name ?? '')),
-      })).filter((i) => i.name.trim() && !isIngredientHeading(i))
+      })).filter((i) => i.name.trim())).filter((i) => i.name.trim())
     : []
   const allowed = ['Breakfast', 'Lunch', 'Dinner', 'Dessert', 'Snacks', 'Drinks', 'Sauces & Dressings']
   const cats = [...new Set([...(Array.isArray(o.categories) ? o.categories : []), o.category])]
