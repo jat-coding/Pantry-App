@@ -20,6 +20,7 @@ import { AddToPantryPrompt } from './RecipeEditor.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import PdfPreview from '../components/PdfPreview.jsx'
 import { thud } from '../lib/haptics.js'
+import { useOverscrollStretch } from '../lib/useOverscrollStretch.js'
 
 function timeLabel(t) {
   if (!t || !t.value) return '—'
@@ -27,6 +28,7 @@ function timeLabel(t) {
 }
 
 export default function RecipeDetail() {
+  const stretch = useOverscrollStretch()
   const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
@@ -321,7 +323,10 @@ export default function RecipeDetail() {
           so there's no cream gap above the photo on a real phone (2026-10-21). Height
           grows by that same inset so the bottom edge (title, pills, etc. below) doesn't
           move -- only the photo gets taller/extends further up, not the whole layout. */}
-      <div className="relative -mx-4 -mt-[calc(env(safe-area-inset-top)+1.25rem)] mb-4 h-[calc(14rem+env(safe-area-inset-top))] overflow-hidden sm:-mx-8 sm:-mt-5 sm:h-56 sm:rounded-b-3xl">
+      <div className="relative -mx-4 -mt-[calc(env(safe-area-inset-top)+1.25rem)] mb-4 h-[calc(14rem+env(safe-area-inset-top))] sm:-mx-8 sm:-mt-5 sm:h-56">
+        {/* Stretchy header: during iOS pull-down overscroll the media grows upward by the
+            overscroll amount (bottom edge anchored), so no cream gap shows above it. */}
+        <div className="absolute inset-x-0 bottom-0 overflow-hidden sm:rounded-b-3xl" style={{ height: `calc(100% + ${stretch}px)` }}>
         {recipe.videoUrl ? (
           <video src={recipe.videoUrl} controls playsInline className="h-full w-full bg-black object-cover" />
         ) : (
@@ -332,14 +337,16 @@ export default function RecipeDetail() {
               </div>
             } />
         )}
+        </div>
         {/* Pulled down by the same safe-area inset the hero now extends into, so these
             stay clear of the status bar/notch instead of sitting under it. */}
         <button
           onClick={() => goBack('/')}
+          style={stretch ? { transform: `translateY(${-stretch}px)` } : undefined}
           className="absolute left-3 top-[calc(env(safe-area-inset-top)+0.75rem)] flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow-card backdrop-blur sm:top-3"
           aria-label="Back"
         ><ChevronLeft className="h-5 w-5 text-warm" strokeWidth={2.2} aria-hidden="true" /></button>
-        <div className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] flex gap-2 sm:top-3">
+        <div style={stretch ? { transform: `translateY(${-stretch}px)` } : undefined} className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] flex gap-2 sm:top-3">
           <button
             onClick={() => openPdf(pdfSize)}
             disabled={!!sharing}
