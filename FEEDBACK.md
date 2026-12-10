@@ -177,3 +177,21 @@ footer padding = safe-area inset only.
 
 **Check that would have caught it** (added to VERIFY.md): a desktop render with full height
 can't show this bug; check the status-bar meta and render the opaque-bar standalone case.
+
+## 2026-12-10 — Package size and notes left in ingredient names (v1.41.5 -> v1.41.6)
+
+**What came back wrong** (flag on "Italian Pasta Salad with Pepperoni"): "(16 oz) bottle Italian
+dressing (I used Newman's Own brand)" saved as qty 1 with no unit; "radiatori pasta (you can also
+use rotini...) (16 oz)" and "mini pepperoni (5 oz)" kept the size and the note in the name. The
+2026-11-20 cleanup deliberately turned a package size INTO a name note, and only handled a size
+followed by a few container words, so "(16 oz) bottle" with no leading number slipped through.
+The editor's save path ran no cleanup at all.
+
+**Fix:** `cleanIngredientRow` in `api/_lib/recipeText.js` is the one row cleanup for every path
+(server import + photo/video transcription via coerceRecipe, JSON-LD via parseIngredientLine,
+editor load AND save, repair script). Package size becomes the amount (count x size), notes in
+parens are dropped except "(for ...)", "(optional)", "(up to N)" and "(8 oz each)".
+
+**Check that would have caught it**: run the repair dry-run over his live recipes and grep the
+result for any name still containing "(" plus a size unit or a sentence; every hit must be a
+kept label.

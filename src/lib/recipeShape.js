@@ -9,7 +9,7 @@
 import { CATEGORIES } from './categories.js'
 import { cleanStepLinks, keepMap, remapStepLinks } from './stepLinks.js'
 import { isIngredientHeading } from '../../api/_lib/ingredientHeading.js'
-import { blankZeroQty, cleanIngredientName, cleanStep, isStepHeading, liftAmountFromName } from '../../api/_lib/recipeText.js'
+import { cleanIngredientRow, cleanStep, isStepHeading } from '../../api/_lib/recipeText.js'
 
 // Only a real web link is kept as a recipe's source; anything else is dropped.
 function asSourceUrl(u) {
@@ -24,14 +24,10 @@ function asTime(t, fallbackValue) {
 
 function asIngredient(ing) {
   if (!ing || typeof ing !== 'object') return { qty: '', unit: '', name: String(ing ?? '') }
-  const qty = ing.qty === '' || ing.qty == null ? '' : Number(ing.qty)
-  // Same cleanup the importers apply (audit 2026-11-20): qty 0 shows blank, entities,
-  // prices and broken "(, note)" parens go, and an amount stuck in the name is lifted out.
-  return liftAmountFromName({
-    qty: Number.isFinite(qty) ? blankZeroQty(qty) : '',
-    unit: typeof ing.unit === 'string' ? ing.unit : '',
-    name: cleanIngredientName(typeof ing.name === 'string' ? ing.name : String(ing.name ?? '')),
-  })
+  // Same cleanup the importers apply (audit 2026-11-20, 2026-12-10): qty 0 shows blank,
+  // entities, prices and notes in parens go, an amount stuck in the name is lifted out,
+  // and a package size ("(16 oz) bottle") becomes the amount.
+  return cleanIngredientRow(ing)
 }
 
 // Build a clean, deduped list of valid categories from either the new array or

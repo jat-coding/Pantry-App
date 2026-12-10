@@ -1,9 +1,17 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.41.5'
+export const APP_VERSION = '1.41.6'
 
 export const CHANGELOG = [
+  {
+    version: '1.41.6',
+    date: '2026-12-10',
+    changes: [
+      'Ingredients: a package size is now the amount. "(16 oz) bottle Italian dressing" saves as 16 oz Italian dressing, and "1 package mini pepperoni (5 oz)" as 5 oz mini pepperoni, so they scale and add to the grocery list properly.',
+      'Ingredients: side notes in brackets like "(I used Newman\'s Own brand)" or "(you can also use rotini)" are dropped from the name. Labels like "(for the dressing)" and "(optional)" stay. The same cleanup runs on web import, photo and video import, and when you type a recipe in yourself. Your saved recipes were cleaned up too.',
+    ],
+  },
   {
     version: '1.41.5',
     date: '2026-11-29',

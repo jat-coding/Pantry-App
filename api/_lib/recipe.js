@@ -7,7 +7,7 @@
 
 import Anthropic from '@anthropic-ai/sdk'
 import { dropHeadingsLabelRepeats } from './ingredientHeading.js'
-import { blankZeroQty, cleanIngredientName, cleanStep, isStepHeading, liftAmountFromName } from './recipeText.js'
+import { cleanIngredientRow, cleanStep, isStepHeading } from './recipeText.js'
 
 // Same model as the Cook plan (api/_lib/cookPlan.js COOK_PLAN_MODEL on the Cook branch).
 const MODEL = 'claude-sonnet-5-5'
@@ -83,6 +83,8 @@ const INSTRUCTIONS =
   '113 g) -- never 1/4 cup. When a source gives butter in sticks, either keep unit ' +
   '"stick" with that qty, or convert using 1 stick = 0.5 cup. ' +
   'When the same ingredient is used in separate parts of the recipe (garlic in the dressing and again in the garlic butter), keep one row per part and end each name with the part in parentheses, e.g. "garlic, minced (for dressing)"; never merge them or drop one. ' +
+  'A package size is the amount: "1 (16 oz) bottle Italian dressing" is qty 16, unit "fl oz", name "Italian dressing"; "1 package mini pepperoni (5 oz)" is qty 5, unit "oz", name "mini pepperoni". Never leave a size like "(16 oz)" in the name. ' +
+  'Leave no notes in parentheses in a name ("(I used Newman\'s Own brand)", "(you can also use rotini)", "(about 2 cups)"): drop them. The only parentheses allowed are the recipe-part label above, "(optional)" and a per-piece size like "(8 oz each)". ' +
   'Every ingredients entry must be a real ingredient: never emit a section heading ' +
   '("Ingredients", "For the sauce", "Topping:") as an ingredient. ' +
   'Clean up each ingredient name so it reads as it would in a cookbook: keep the ' +
@@ -221,12 +223,12 @@ export function coerceRecipe(r) {
     unit: t?.unit === 'hr' ? 'hr' : 'min',
   })
   const ingredients = Array.isArray(o.ingredients)
-    ? dropHeadingsLabelRepeats(o.ingredients.map((i) => liftAmountFromName({
-        // The schema forces a number, so "no amount" arrives as 0: store it blank.
-        qty: Number.isFinite(Number(i?.qty)) ? blankZeroQty(i.qty) : '',
-        unit: typeof i?.unit === 'string' ? i.unit.trim() : '',
-        name: cleanIngredientName(typeof i?.name === 'string' ? i.name : String(i?.name ?? '')),
-      })).filter((i) => i.name.trim())).filter((i) => i.name.trim())
+    ? dropHeadingsLabelRepeats(o.ingredients.map((i) => {
+        // The schema forces a number, so "no amount" arrives as 0: cleanIngredientRow
+        // stores it blank, lifts package sizes into the amount and drops notes.
+        const { qty, unit, name } = cleanIngredientRow(i)
+        return { qty, unit, name }
+      }).filter((i) => i.name.trim())).filter((i) => i.name.trim())
     : []
   const allowed = ['Breakfast', 'Lunch', 'Dinner', 'Dessert', 'Snacks', 'Drinks', 'Sauces & Dressings']
   const cats = [...new Set([...(Array.isArray(o.categories) ? o.categories : []), o.category])]
