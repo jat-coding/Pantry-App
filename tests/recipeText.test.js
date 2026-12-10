@@ -134,3 +134,13 @@ test('parens that stay: part labels, optional, ranges, per-piece size; one-word 
   assert.equal(cleanIngredientRow({ qty: 1, unit: 'lb', name: 'ground beef (93/7 worked great)' }).name, 'ground beef')
   assert.deepEqual(cleanIngredientRow({ qty: 2, unit: 'bottles', name: 'beer' }), { qty: 2, unit: 'bottles', name: 'beer' })
 })
+
+test('digit-led lines with no parseable amount do not recurse forever', async () => {
+  const { parseIngredientLine, cleanIngredientRow } = await import('../api/_lib/recipeText.js')
+  for (const l of ['1-inch piece ginger', '2% milk', '7UP']) {
+    assert.equal(parseIngredientLine(l).name, l)
+    assert.equal(cleanIngredientRow({ qty: '', unit: '', name: l }).name, l)
+    assert.equal(cleanIngredientRow({ qty: 0, unit: '', name: l }).name, l)
+  }
+  assert.deepEqual(parseIngredientLine('8oz cream cheese'), { qty: 8, unit: 'oz', name: 'cream cheese' })
+})

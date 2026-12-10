@@ -127,7 +127,8 @@ function unitAt(tokens, idx) {
   return null
 }
 
-export function parseIngredientLine(line) {
+// Raw parse, no row cleanup: liftAmountFromName uses this so cleanup never re-enters itself.
+function parseIngredientLineRaw(line) {
   const original = cleanIngredientName(line)
   let s = original
   // "1½" -> "1 0.5", "½" -> "0.5"; every glyph, not just the first.
@@ -153,7 +154,11 @@ export function parseIngredientLine(line) {
   let name = cleanIngredientName(tokens.slice(idx).join(' '))
   if (upTo && name) name = `${name} (up to ${upTo})`
   // "1 (15 oz) can black beans" -> 15 oz black beans; notes in parens dropped.
-  return cleanIngredientRow({ qty, unit, name: name || original })
+  return { qty, unit, name: name || original }
+}
+
+export function parseIngredientLine(line) {
+  return cleanIngredientRow(parseIngredientLineRaw(line))
 }
 
 // A row whose amount never got lifted out of its name ("0.5 cup plain Greek yogurt",
@@ -164,7 +169,7 @@ export function liftAmountFromName(ing) {
   const unit = String(ing.unit ?? '').trim()
   const name = cleanIngredientName(ing.name)
   if (!unit && qty === '' && /^(\d|[½⅓⅔¼¾⅛⅜⅝⅞])/.test(name)) {
-    const p = parseIngredientLine(name)
+    const p = parseIngredientLineRaw(name)
     if (p.qty !== '' && p.name) return { ...ing, qty: p.qty, unit: p.unit, name: p.name }
   }
   // qty set, unit word left on the front of the name: 2 | '' | 'c. stuffing mix'.
