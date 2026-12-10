@@ -118,6 +118,51 @@ is a single threshold on the real quantity (>= 1/4 cup = cup, below = tbsp/tsp),
 above 1/4 cup but not near any exact 1/4 or 1/3 landmark (like 3 fl oz / 0.375 cup) and
 confirm it still shows as cup.
 
+## 2026-11-22 — Cook plan had no timing buffers (v1.41.0 -> v1.41.1)
+
+Task card: `tasks/2026-11-22-cook-plan-multi-recipe.md`.
+
+**What he asked for (1:09PM addendum):** "give some buffers as I'm sure the cook times and
+prep times aren't entirely accurate."
+
+**What was missing:** v1.41.0 scheduled the model's raw durations back-to-back against the
+eat-at time, so any slow step made dinner late, and the times read as exact.
+
+**Check that would have caught it** (added to VERIFY.md): any timed plan for real-world
+cooking must pad durations, finish before the target time with visible slack, and show
+times as approximate. Check Food ready is earlier than eat-at and the buffer is shown.
+
+## 2026-11-22 — Cook Mode repeated an ingredient under every step that used it (v1.41.1 -> v1.41.2)
+
+Task card: `tasks/2026-11-22-cook-ingredients-once.md`.
+
+**What came back wrong** (1:46PM, Cook Mode screenshot, Brussels sprouts Step 14/21):
+"Ingredients should only be mentioned once in instructions". Balsamic vinegar (3 tbsp) showed
+under step 14 and again under step 15; sprouts and bacon also re-showed under step 14.
+
+**Check that would have caught it** (added to VERIFY.md): in Cook Mode on a long real recipe,
+count ingredient lines across all step blocks; every ingredient appears at most once, under its
+first step. Also: any ordering rule layered on the text matcher (first-use-only) surfaces wrong
+matches, so eyeball where each ingredient lands, not just the count.
+
+## 2026-11-29 — Ingredients still repeated under steps, 3rd round (v1.41.3 -> v1.41.4)
+
+Task card: `tasks/2026-11-29-step-ingredients-once-identity.md`.
+
+**What came back wrong**: "ingredients still show under more than one step", Maple Sea Salt
+Banana Bread: maple syrup under the buttermilk step and again under the pour-syrup-on-top step.
+
+**What was actually going on**: the live app (prod and local main, v1.40.x) never got the 11/22
+once-only fix; it lives only on the unpushed Cook Mode branch. Rendered with main's code his
+banana bread shows maple syrup under steps 7 and 9 and flaky sea salt under 5 and 10. The branch
+fix itself keyed by ingredient ROW, so the same ingredient written as two rows (16 of his 154
+recipes, e.g. "avocado oil (for chicken)" + "(for scallion sauce)", "salt" + "salt, to taste")
+could still repeat.
+
+**Check that would have caught it**: before calling a repeat bug fixed, check WHICH build he is
+looking at (prod bundle version vs the branch) and say plainly if the fix is unpushed. Dedupe by
+normalized ingredient identity, not row index, in ONE shared pass both views render from.
+
 ## 2026-11-27 — PDF preview Close/Share bar still short of the bottom (v1.25.1 -> v1.40.3)
 
 **What came back wrong** (IMG_1144, Index card tab, installed home-screen app): the footer
@@ -132,3 +177,21 @@ footer padding = safe-area inset only.
 
 **Check that would have caught it** (added to VERIFY.md): a desktop render with full height
 can't show this bug; check the status-bar meta and render the opaque-bar standalone case.
+
+## 2026-12-10 — Package size and notes left in ingredient names (v1.41.5 -> v1.41.6)
+
+**What came back wrong** (flag on "Italian Pasta Salad with Pepperoni"): "(16 oz) bottle Italian
+dressing (I used Newman's Own brand)" saved as qty 1 with no unit; "radiatori pasta (you can also
+use rotini...) (16 oz)" and "mini pepperoni (5 oz)" kept the size and the note in the name. The
+2026-11-20 cleanup deliberately turned a package size INTO a name note, and only handled a size
+followed by a few container words, so "(16 oz) bottle" with no leading number slipped through.
+The editor's save path ran no cleanup at all.
+
+**Fix:** `cleanIngredientRow` in `api/_lib/recipeText.js` is the one row cleanup for every path
+(server import + photo/video transcription via coerceRecipe, JSON-LD via parseIngredientLine,
+editor load AND save, repair script). Package size becomes the amount (count x size), notes in
+parens are dropped except "(for ...)", "(optional)", "(up to N)" and "(8 oz each)".
+
+**Check that would have caught it**: run the repair dry-run over his live recipes and grep the
+result for any name still containing "(" plus a size unit or a sentence; every hit must be a
+kept label.

@@ -30,3 +30,34 @@ export function isIngredientHeading(ing) {
   if (/\d/.test(name)) return false
   return HEADING_NAME.some((re) => re.test(name))
 }
+
+// Section label from a heading row: "For the dressing:" -> "dressing". '' if none.
+export function headingLabel(ing) {
+  const name = String(ing?.name ?? '').trim()
+  const m = name.match(/^for (?:the )?(.+?)\s*:?$/i) || name.match(/^(.+?)\s*:$/)
+  return m ? m[1].trim().toLowerCase() : ''
+}
+
+function repeatKey(name) {
+  return String(name ?? '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+// The same ingredient used in two parts of a recipe ("garlic" in the dressing and again in
+// the garlic butter) is a real repeat, but once the headings are dropped the rows read as
+// import duplicates (Mr. Roni, 2026-11-29, Crispy Chicken Caesar Salad Croissants). Takes the
+// raw rows (headings still in), drops the headings, and tags a row "(for <section>)" when
+// its name repeats and it sat under a heading. Rows already carrying a "(...)" are left alone.
+export function dropHeadingsLabelRepeats(rows) {
+  const out = []
+  let section = ''
+  for (const r of rows) {
+    if (isIngredientHeading(r)) { section = headingLabel(r); continue }
+    out.push({ row: r, section })
+  }
+  const counts = new Map()
+  for (const { row } of out) counts.set(repeatKey(row.name), (counts.get(repeatKey(row.name)) || 0) + 1)
+  return out.map(({ row, section: sec }) =>
+    sec && counts.get(repeatKey(row.name)) > 1 && !/\(.*\)/.test(row.name)
+      ? { ...row, name: `${row.name} (for ${sec})` }
+      : row)
+}

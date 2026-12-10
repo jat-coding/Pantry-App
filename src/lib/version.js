@@ -1,22 +1,62 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.40.3'
+export const APP_VERSION = '1.41.6'
 
 export const CHANGELOG = [
   {
-    version: '1.40.3',
-    date: '2026-11-27',
+    version: '1.41.6',
+    date: '2026-12-10',
+    changes: [
+      'Ingredients: a package size is now the amount. "(16 oz) bottle Italian dressing" saves as 16 oz Italian dressing, and "1 package mini pepperoni (5 oz)" as 5 oz mini pepperoni, so they scale and add to the grocery list properly.',
+      'Ingredients: side notes in brackets like "(I used Newman\'s Own brand)" or "(you can also use rotini)" are dropped from the name. Labels like "(for the dressing)" and "(optional)" stay. The same cleanup runs on web import, photo and video import, and when you type a recipe in yourself. Your saved recipes were cleaned up too.',
+    ],
+  },
+  {
+    version: '1.41.5',
+    date: '2026-11-29',
     changes: [
       'PDF preview: the Close and Share bar now sits right on the bottom edge of the iPhone screen, on both Full page and Index card, with no empty strip below it. The same fix reaches the bottom of a friend\'s pantry and the New Post screen.',
       'Home-screen app: the status bar at the top is now solid black. This is what lets screens reach the real bottom edge on iOS 26. To get it, delete the Pantry icon and add it to the Home Screen again.',
     ],
   },
   {
-    version: '1.40.1',
+    version: '1.41.4',
+    date: '2026-11-29',
+    changes: [
+      'Cook Mode and the Cook plan: an ingredient now shows once even when a recipe names it two ways or lists it twice (like Grade A maple syrup used in the batter and again poured on top). If it is listed as two amounts, both amounts show together under the first step.',
+    ],
+  },
+  {
+    version: '1.41.3',
     date: '2026-11-23',
     changes: [
-      'Recipe import (website, pasted text, photo, file and video) now reads recipes with our newest AI model, the same one the Cook plan uses.',
+      'Cook plan: each step now shows the ingredient amounts it needs, like single-recipe Cook Mode. Each ingredient shows once, under the first step that uses it.',
+    ],
+  },
+  {
+    version: '1.41.2',
+    date: '2026-11-22',
+    changes: [
+      'Cook Mode: each ingredient now shows only once, under the first step that uses it. Later steps that use the same ingredient no longer repeat it.',
+    ],
+  },
+  {
+    version: '1.41.1',
+    date: '2026-11-22',
+    changes: [
+      'Cook plan now builds in buffer time: prep steps get about 25% extra, cooking steps about 15%, at least a couple of minutes each, and food is planned to be ready a few minutes before you eat. The plan shows how much buffer it includes.',
+      'All step times now read as "about", and the planner is asked to give conservative times instead of best-case ones.',
+    ],
+  },
+  {
+    version: '1.41.0',
+    date: '2026-11-22',
+    changes: [
+      'Cook tab: pick several recipes and tap Cook to get one combined plan that finishes everything together. Set when you want to eat and every step gets a clock time, with what to do while something else bakes or simmers.',
+      'The plan flags clashes, like two oven temperatures with one oven, and shows the order it picked. Times the recipe never said are marked as estimates.',
+      'Ticked steps stay ticked if the app reloads. Reset or Finish when you are done. Reopening the same recipes opens the saved plan instantly.',
+      'Just one recipe? The Cook tab still has a link to continue your last recipe in Cook Mode.',
     ],
   },
   {

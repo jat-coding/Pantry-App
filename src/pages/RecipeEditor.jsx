@@ -9,6 +9,7 @@ import { snapshotImage } from '../lib/imageSnapshot.js'
 import { CATEGORIES } from '../lib/categories.js'
 import { parseQty } from '../lib/scaling.js'
 import { sanitizeRecipe } from '../lib/recipeShape.js'
+import { cleanIngredientRow } from '../../api/_lib/recipeText.js'
 import { stepIngredientIndexes } from '../lib/stepIngredients.js'
 import {
   keepMap, remapStepLinks, explicitStepLink, toggleStepLink, clearStepLink,
@@ -212,7 +213,7 @@ export default function RecipeEditor() {
       cookTime: { value: Number(form.cookTime?.value) || 0, unit: form.cookTime?.unit || 'min' },
       ingredients: form.ingredients
         .filter((i) => i.name.trim())
-        .map((i) => ({ qty: parseQty(i.qty), unit: i.unit.trim(), name: i.name.trim() })),
+        .map((i) => { const r = cleanIngredientRow({ qty: parseQty(i.qty), unit: i.unit.trim(), name: i.name.trim() }); return { qty: r.qty, unit: r.unit, name: r.name } }),
       instructions: form.instructions.map((s) => s.trim()).filter(Boolean),
       stepIngredientLinks: remapStepLinks(form.stepIngredientLinks, stepMap, ingredientMap),
     }

@@ -96,7 +96,9 @@ const UNITS = ['cup', 'cups', 'c', 'tbsp', 'tbs', 'tbsps', 'tablespoon', 'tables
   'kg', 'kilogram', 'kilograms', 'ml', 'milliliter', 'milliliters', 'l', 'liter', 'liters', 'litre', 'litres',
   'pt', 'pint', 'pints', 'qt', 'quart', 'quarts', 'gal', 'gallon', 'gallons',
   'clove', 'cloves', 'pinch', 'pinches', 'dash', 'dashes', 'can', 'cans', 'jar', 'jars', 'slice', 'slices',
-  'stick', 'sticks', 'package', 'packages', 'pkg', 'bunch', 'bunches', 'sprig', 'sprigs', 'head', 'heads']
+  'stick', 'sticks', 'package', 'packages', 'pkg', 'pkgs', 'bunch', 'bunches', 'sprig', 'sprigs', 'head', 'heads',
+  'bottle', 'bottles', 'packet', 'packets', 'bag', 'bags', 'box', 'boxes', 'carton', 'cartons', 'container',
+  'containers', 'tub', 'tubs', 'envelope', 'envelopes', 'pouch', 'pouches']
 
 // Long unit words -> the short forms the rest of the app uses ("c." -> cup).
 const UNIT_SHORT = {
@@ -148,17 +150,10 @@ export function parseIngredientLine(line) {
   let unit = ''
   const u = matched ? unitAt(tokens, idx) : null
   if (u) { unit = u.unit; idx += u.used }
-  // "1 (15 oz) can black beans" / "1 15oz. can black beans": the size is a note, the can is the unit.
-  if (matched && !unit) {
-    const size = tokens.slice(idx).join(' ').match(/^\(?(\d+(?:\.\d+)?)\s*-?\s*(oz|ounce|g|ml)\.?\)?\s+(can|cans|jar|jars|package|packages|bag|box|carton)\b\s*(.*)$/i)
-    if (size) {
-      const rest = size[4].trim()
-      return { qty, unit: size[3].toLowerCase(), name: cleanIngredientName(`${rest} (${size[1]} ${size[2].toLowerCase()})`) }
-    }
-  }
   let name = cleanIngredientName(tokens.slice(idx).join(' '))
   if (upTo && name) name = `${name} (up to ${upTo})`
-  return { qty, unit, name: name || original }
+  // "1 (15 oz) can black beans" -> 15 oz black beans; notes in parens dropped.
+  return cleanIngredientRow({ qty, unit, name: name || original })
 }
 
 // A row whose amount never got lifted out of its name ("0.5 cup plain Greek yogurt",
@@ -174,14 +169,115 @@ export function liftAmountFromName(ing) {
   }
   // qty set, unit word left on the front of the name: 2 | '' | 'c. stuffing mix'.
   if (!unit && qty !== '') {
-    // 1 | '' | '15oz. can black beans' -> 1 can black beans (15 oz).
-    if (/^\(?\d+(?:\.\d+)?\s*-?\s*(?:oz|ounce|g|ml)\.?\)?\s+(?:can|cans|jar|jars|package|packages|bag|box|carton)\b/i.test(name)) {
-      const p = parseIngredientLine(`1 ${name}`)
-      if (p.unit) return { ...ing, qty, unit: p.unit, name: p.name }
-    }
+    // A leading package size ('15oz. can black beans') is handled by liftPackageSize.
+    if (SIZE_LEAD.test(name)) return { ...ing, qty, unit, name }
     const tokens = name.split(/\s+/)
     const u = unitAt(tokens, 0)
     if (u && tokens.length > u.used) return { ...ing, qty, unit: u.unit, name: tokens.slice(u.used).join(' ') }
   }
   return { ...ing, qty, unit, name }
+}
+
+// ---- Package sizes and parenthetical notes (Mr. Roni, 2026-12-10 flag) ----
+// "(16 oz) bottle Italian dressing (I used Newman's Own brand)" was saved as qty 1, no
+// unit, the whole line as the name. A package size is the real amount: it becomes the
+// qty and unit ("16 oz Italian dressing"), times the package count, so it scales and
+// shops. Notes in parentheses are dropped from the name, except the recipe-part label
+// "(for the dressing)", "(optional)", "(up to 4)" and a per-piece size on a count row.
+
+const SIZE_NUM = '(\\d+(?:\\.\\d+)?|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+)(?:\\s*(?:-|–|to)\\s*\\d+(?:\\.\\d+)?)?'
+const SIZE_UNIT = '(fl\\.?\\s*oz|fluid\\s+ounces?|oz|ounces?|lbs?|pounds?|g|grams?|kg|ml|l|liters?|litres?)'
+const CONTAINER = '(cans?|jars?|bottles?|packages?|pkgs?|packets?|bags?|box(?:es)?|cartons?|containers?|tubs?|envelopes?|pouch(?:es)?|blocks?)'
+const CONTAINER_UNIT = new RegExp(`^${CONTAINER}\\.?$`, 'i')
+// "(16 oz) bottle Italian dressing", "15oz. can black beans", "16-ounce package pasta".
+const SIZE_LEAD = new RegExp(`^\\(?\\s*${SIZE_NUM}\\s*-?\\s*${SIZE_UNIT}\\.?\\s*\\)?(?:\\s+${CONTAINER}\\b\\.?)?\\s+(.+)$`, 'i')
+// A size alone in parens anywhere in the name: "mini pepperoni (5 oz)".
+const SIZE_PAREN = new RegExp(`\\s*\\(\\s*${SIZE_NUM}\\s*-?\\s*${SIZE_UNIT}\\.?\\s*(?:each\\s*)?\\)`, 'i')
+
+function sizeNum(t) {
+  const parts = t.trim().split(/\s+/)
+  let n = 0
+  for (const p of parts) { const v = num(p); if (v == null) return null; n += v }
+  return n
+}
+
+function sizeUnit(u) {
+  const t = u.toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ')
+  if (/^(fl ?oz|fluid ounces?)$/.test(t)) return 'fl oz'
+  if (/^(oz|ounces?)$/.test(t)) return 'oz'
+  if (/^(lbs?|pounds?)$/.test(t)) return 'lb'
+  if (/^(g|grams?)$/.test(t)) return 'g'
+  if (t === 'kg') return 'kg'
+  if (t === 'ml') return 'ml'
+  return 'L'
+}
+
+const round3 = (n) => Math.round(n * 1000) / 1000
+
+export function liftPackageSize(ing) {
+  const qty = blankZeroQty(ing.qty)
+  const unit = String(ing.unit ?? '').trim()
+  const name = String(ing.name ?? '').trim()
+  const isContainer = !unit || CONTAINER_UNIT.test(unit)
+  if (!isContainer) return { ...ing, qty, unit, name }
+  const count = qty === '' ? 1 : qty
+  const lead = name.match(SIZE_LEAD)
+  // A leading size counts with no unit ("1 | '' | (16 oz) bottle ...") or a container unit.
+  if (lead) {
+    const n = sizeNum(lead[1])
+    if (n) return { ...ing, qty: round3(count * n), unit: sizeUnit(lead[2]), name: lead[4].trim() }
+  }
+  // A size in parens only counts as the package size when the row is a container
+  // ("1 package mini pepperoni (5 oz)"); "2 chicken breasts (8 oz)" keeps its count.
+  if (unit) {
+    const m = name.match(SIZE_PAREN)
+    if (m && !/each/i.test(m[0])) {
+      const n = sizeNum(m[1])
+      const rest = cleanIngredientName(name.replace(m[0], ' '))
+      if (n && rest) return { ...ing, qty: round3(count * n), unit: sizeUnit(m[2]), name: rest }
+    }
+  }
+  return { ...ing, qty, unit, name }
+}
+
+// Parenthetical notes that stay: recipe-part labels, optional, ranges, a piece size.
+const KEEP_NOTE = new RegExp(`^(for\\b.*|optional|up to .*|${SIZE_NUM}\\s*-?\\s*${SIZE_UNIT}\\.?(\\s+each)?)$`, 'i')
+
+// Top-level "( ... )" groups out of a name: kept, folded to ", word", or dropped.
+export function dropNoteParens(name) {
+  let s = String(name ?? '')
+  let out = ''
+  let i = 0
+  while (i < s.length) {
+    if (s[i] !== '(') { out += s[i++]; continue }
+    let depth = 0
+    let j = i
+    for (; j < s.length; j++) {
+      if (s[j] === '(') depth++
+      else if (s[j] === ')' && --depth === 0) break
+    }
+    const inner = s.slice(i + 1, j).trim()
+    if (KEEP_NOTE.test(inner)) out += `(${inner})`
+    // A one-word descriptor ("(unsweetened)", "(strained)") reads as ", unsweetened".
+    else if (/^[a-z][a-z-]*$/i.test(inner) && !/^(or|and|such|like|eg|ie)$/i.test(inner)) out = `${out.replace(/[\s,]+$/, '')}, ${inner.toLowerCase()} `
+    else out += ' '
+    i = j + 1
+  }
+  const cleaned = out.replace(/\s+/g, ' ').replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/^[\s,]+|[\s,;]+$/g, '').trim()
+  return cleaned || s.trim()
+}
+
+// THE one cleanup every path runs on an ingredient row: import (server and JSON-LD),
+// video/photo transcription, the editor on load AND save, and the saved-recipe repair.
+export function cleanIngredientRow(ing) {
+  const o = ing && typeof ing === 'object' ? ing : { name: String(ing ?? '') }
+  const q = o.qty === '' || o.qty == null ? '' : Number(o.qty)
+  const base = liftAmountFromName({
+    ...o,
+    qty: Number.isFinite(q) ? blankZeroQty(q) : '',
+    unit: typeof o.unit === 'string' ? o.unit.trim() : '',
+    name: cleanIngredientName(typeof o.name === 'string' ? o.name : String(o.name ?? '')),
+  })
+  const sized = liftPackageSize(base)
+  return { ...sized, name: dropNoteParens(sized.name) }
 }

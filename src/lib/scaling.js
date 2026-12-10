@@ -164,6 +164,12 @@ const LIQUIDS = {
   wine: true,
   vinegar: true,
   'half and half': true,
+  // Bottled dressings (2026-12-10: "16 oz Italian dressing" from a (16 oz) bottle).
+  'italian dressing': true,
+  'salad dressing': true,
+  'ranch dressing': true,
+  'caesar dressing': true,
+  vinaigrette: true,
   'cream cheese': null,
   'sour cream': null,
   'ice cream': null,

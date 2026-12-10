@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { isIngredientHeading } from '../api/_lib/ingredientHeading.js'
-import { blankZeroQty, cleanIngredientName, cleanStep, isStepHeading, liftAmountFromName } from '../api/_lib/recipeText.js'
+import { cleanIngredientRow, cleanStep, isStepHeading } from '../api/_lib/recipeText.js'
 import { cleanStepLinks, remapStepLinks } from '../src/lib/stepLinks.js'
 
 export function repairRecipe(r) {
@@ -25,12 +25,8 @@ export function repairRecipe(r) {
   const ingredients = []
   for (const ing of rawIngs) {
     const o = ing && typeof ing === 'object' ? ing : { name: String(ing ?? '') }
-    const qty = o.qty === '' || o.qty == null ? '' : Number(o.qty)
-    const row = liftAmountFromName({
-      qty: Number.isFinite(qty) ? blankZeroQty(qty) : '',
-      unit: typeof o.unit === 'string' ? o.unit : '',
-      name: cleanIngredientName(o.name),
-    })
+    const { qty, unit, name } = cleanIngredientRow(o)
+    const row = { qty, unit, name }
     if (!row.name || isIngredientHeading(row)) { ingMap.push(-1); continue }
     ingMap.push(ingredients.length)
     ingredients.push(row)

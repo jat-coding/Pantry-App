@@ -2,7 +2,7 @@
 // Each input below is a real row that was saved wrong. Run: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cleanIngredientName, cleanStep, decodeHtml, isStepHeading, liftAmountFromName, parseIngredientLine } from '../api/_lib/recipeText.js'
+import { cleanIngredientName, cleanIngredientRow, cleanStep, decodeHtml, isStepHeading, liftAmountFromName, parseIngredientLine } from '../api/_lib/recipeText.js'
 import { coerceRecipe } from '../api/_lib/recipe.js'
 import { sanitizeRecipe } from '../src/lib/recipeShape.js'
 import { repairRecipe } from '../scripts/recipe-repair.mjs'
@@ -17,7 +17,7 @@ test('JSON-LD: "c." is cup, long units are shortened, ranges use the low end', (
   assert.deepEqual(parseIngredientLine('2 c. store-bought stuffing mix'), { qty: 2, unit: 'cup', name: 'store-bought stuffing mix' })
   assert.deepEqual(parseIngredientLine('1 pound Brussels sprouts'), { qty: 1, unit: 'lb', name: 'Brussels sprouts' })
   assert.deepEqual(parseIngredientLine('3-4 slices bacon'), { qty: 3, unit: 'slices', name: 'bacon (up to 4)' })
-  assert.deepEqual(parseIngredientLine('1 15oz. can black beans'), { qty: 1, unit: 'can', name: 'black beans (15 oz)' })
+  assert.deepEqual(parseIngredientLine('1 15oz. can black beans'), { qty: 15, unit: 'oz', name: 'black beans' })
   assert.deepEqual(parseIngredientLine('2 large eggs'), { qty: 2, unit: '', name: 'large eggs' })
   assert.deepEqual(parseIngredientLine('Zest of 1 large lemon'), { qty: '', unit: '', name: 'Zest of 1 large lemon' })
 })
@@ -71,7 +71,8 @@ test('editor load: heading step dropped and step links re-pointed', () => {
 test('liftAmountFromName leaves good rows alone', () => {
   const rows = [{ qty: 2, unit: '', name: 'large eggs' }, { qty: 1, unit: '', name: 'stalk celery' }, { qty: '', unit: '', name: 'Kosher salt' }]
   for (const row of rows) assert.deepEqual(liftAmountFromName(row), row)
-  assert.deepEqual(liftAmountFromName({ qty: 1, unit: '', name: '15oz. can black beans ($0.59)' }), { qty: 1, unit: 'can', name: 'black beans (15 oz)' })
+  // 2026-12-10: the package size is the amount now (was "1 can black beans (15 oz)").
+  assert.deepEqual(cleanIngredientRow({ qty: 1, unit: '', name: '15oz. can black beans ($0.59)' }), { qty: 15, unit: 'oz', name: 'black beans' })
 })
 
 test('repair: fixes the real saved shapes, keeps links, and is idempotent', () => {
@@ -96,4 +97,40 @@ test('repair: fixes the real saved shapes, keeps links, and is idempotent', () =
   assert.deepEqual(once.stepIngredientLinks, { 0: [0], 1: [1, 3] })
   const twice = repairRecipe({ ...saved, ...once })
   assert.deepEqual(twice, once)
+})
+
+// Mr. Roni, 2026-12-10 flag: his three rows from "Italian Pasta Salad with Pepperoni",
+// exactly as they were saved, plus the other size-in-name rows on his account.
+test('package size becomes the amount and notes in parens are dropped, on every path', () => {
+  const rows = [
+    [{ qty: 1, unit: '', name: '(16 oz) bottle Italian dressing (I used Newman’s Own brand)' }, { qty: 16, unit: 'oz', name: 'Italian dressing' }],
+    [{ qty: 1, unit: 'package', name: 'radiatori pasta (you can also use rotini or wagon wheel pasta) (16 oz)' }, { qty: 16, unit: 'oz', name: 'radiatori pasta' }],
+    [{ qty: 1, unit: 'package', name: 'mini pepperoni (5 oz)' }, { qty: 5, unit: 'oz', name: 'mini pepperoni' }],
+    [{ qty: 1, unit: '', name: '(1 oz) packet onion soup mix' }, { qty: 1, unit: 'oz', name: 'onion soup mix' }],
+    [{ qty: 2, unit: 'can', name: 'diced tomatoes (14.5 oz)' }, { qty: 29, unit: 'oz', name: 'diced tomatoes' }],
+  ]
+  for (const [input, want] of rows) {
+    assert.deepEqual(cleanIngredientRow(input), want, input.name)
+    const recipe = { title: 't', ingredients: [input], instructions: ['Mix.'] }
+    // import + photo/video transcription (server), editor load, saved-recipe repair
+    assert.deepEqual(coerceRecipe(recipe).ingredients[0], want, `coerceRecipe ${input.name}`)
+    const s = sanitizeRecipe(recipe).ingredients[0]
+    assert.deepEqual({ qty: s.qty, unit: s.unit, name: s.name }, want, `sanitizeRecipe ${input.name}`)
+    assert.deepEqual(repairRecipe(recipe).ingredients[0], want, `repairRecipe ${input.name}`)
+    // running it again changes nothing
+    assert.deepEqual(cleanIngredientRow(want), want)
+  }
+  // JSON-LD web import of the raw line
+  assert.deepEqual(parseIngredientLine('1 (16 oz) bottle Italian dressing (I used Newman\'s Own brand)'), { qty: 16, unit: 'oz', name: 'Italian dressing' })
+  assert.deepEqual(parseIngredientLine('2 (15-ounce) cans chickpeas'), { qty: 30, unit: 'oz', name: 'chickpeas' })
+})
+
+test('parens that stay: part labels, optional, ranges, per-piece size; one-word notes fold in', () => {
+  assert.equal(cleanIngredientRow({ qty: 1, unit: 'tbsp', name: 'avocado oil (for chicken)' }).name, 'avocado oil (for chicken)')
+  assert.equal(cleanIngredientRow({ qty: 1, unit: 'tsp', name: 'cayenne pepper (optional)' }).name, 'cayenne pepper (optional)')
+  assert.equal(cleanIngredientRow({ qty: 2, unit: '', name: 'chicken breasts (8 oz each)' }).name, 'chicken breasts (8 oz each)')
+  assert.equal(cleanIngredientRow({ qty: 3, unit: 'slices', name: 'bacon (up to 4)' }).name, 'bacon (up to 4)')
+  assert.equal(cleanIngredientRow({ qty: 1, unit: 'cup', name: 'cocoa (unsweetened)' }).name, 'cocoa, unsweetened')
+  assert.equal(cleanIngredientRow({ qty: 1, unit: 'lb', name: 'ground beef (93/7 worked great)' }).name, 'ground beef')
+  assert.deepEqual(cleanIngredientRow({ qty: 2, unit: 'bottles', name: 'beer' }), { qty: 2, unit: 'bottles', name: 'beer' })
 })

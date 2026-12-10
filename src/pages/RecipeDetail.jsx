@@ -10,6 +10,7 @@ import { useToast } from '../components/Toast.jsx'
 import { formatIngredient, formatQty, abbreviateUnit, compatibleUnits, convertQty, parseQty, defaultUnitFor, displayQtyIn, isKitchenRounded } from '../lib/scaling.js'
 import { stepIngredientIndexes } from '../lib/stepIngredients.js'
 import { cleanStepLinks, explicitStepLink } from '../lib/stepLinks.js'
+import { ingredientIdentity, joinAmounts, onceAcrossSteps } from '../lib/stepNeedsOnce.js'
 import { aisleFor, getCategories, primaryCategory } from '../lib/categories.js'
 import { EditIcon, TrashIcon, HeartIcon, CategoryIcon, ShareIcon } from '../components/icons.jsx'
 import { RecipeDetailSkeleton } from '../components/Skeleton.jsx'
@@ -19,6 +20,7 @@ import { AddToPantryPrompt } from './RecipeEditor.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import PdfPreview from '../components/PdfPreview.jsx'
 import { thud } from '../lib/haptics.js'
+import { useOverscrollStretch } from '../lib/useOverscrollStretch.js'
 
 function timeLabel(t) {
   if (!t || !t.value) return '—'
@@ -26,6 +28,7 @@ function timeLabel(t) {
 }
 
 export default function RecipeDetail() {
+  const stretch = useOverscrollStretch()
   const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
@@ -146,6 +149,19 @@ export default function RecipeDetail() {
 
   const inPantry = isInPantry(recipe.id)
   const stepLinks = cleanStepLinks(recipe.stepIngredientLinks, recipe.instructions.length, scaledIngredients.length)
+  // Cook Mode: the amounts each step calls for, under its text. His own picks from the
+  // editor when the step has any, else the ones its text names. onceAcrossSteps (the
+  // shared final pass, stepNeedsOnce.js) keeps each ingredient, by normalized identity,
+  // under only the first step that uses it; rows of the same ingredient fold into one line.
+  const ingIdentity = (k) => (scaledIngredients[k]?.name ? ingredientIdentity(scaledIngredients[k].name) : '')
+  const stepNeeds = cookMode
+    ? onceAcrossSteps(
+        recipe.instructions.map((step, i) =>
+          explicitStepLink(stepLinks, i) ?? stepIngredientIndexes(step, scaledIngredients)),
+        ingIdentity,
+        scaledIngredients.map((_, k) => k),
+      )
+    : []
   const isOwner = user && recipe.authorId === user.uid
   const scaledServings = formatQty((recipe.servings || 1) * factor)
 
@@ -307,7 +323,10 @@ export default function RecipeDetail() {
           so there's no cream gap above the photo on a real phone (2026-10-21). Height
           grows by that same inset so the bottom edge (title, pills, etc. below) doesn't
           move -- only the photo gets taller/extends further up, not the whole layout. */}
-      <div className="relative -mx-4 -mt-[calc(env(safe-area-inset-top)+1.25rem)] mb-4 h-[calc(14rem+env(safe-area-inset-top))] overflow-hidden sm:-mx-8 sm:-mt-5 sm:h-56 sm:rounded-b-3xl">
+      <div className="relative -mx-4 -mt-[calc(env(safe-area-inset-top)+1.25rem)] mb-4 h-[calc(14rem+env(safe-area-inset-top))] sm:-mx-8 sm:-mt-5 sm:h-56">
+        {/* Stretchy header: during iOS pull-down overscroll the media grows upward by the
+            overscroll amount (bottom edge anchored), so no cream gap shows above it. */}
+        <div className="absolute inset-x-0 bottom-0 overflow-hidden sm:rounded-b-3xl" style={{ height: `calc(100% + ${stretch}px)` }}>
         {recipe.videoUrl ? (
           <video src={recipe.videoUrl} controls playsInline className="h-full w-full bg-black object-cover" />
         ) : (
@@ -318,14 +337,16 @@ export default function RecipeDetail() {
               </div>
             } />
         )}
+        </div>
         {/* Pulled down by the same safe-area inset the hero now extends into, so these
             stay clear of the status bar/notch instead of sitting under it. */}
         <button
           onClick={() => goBack('/')}
+          style={stretch ? { transform: `translateY(${-stretch}px)` } : undefined}
           className="absolute left-3 top-[calc(env(safe-area-inset-top)+0.75rem)] flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow-card backdrop-blur sm:top-3"
           aria-label="Back"
         ><ChevronLeft className="h-5 w-5 text-warm" strokeWidth={2.2} aria-hidden="true" /></button>
-        <div className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] flex gap-2 sm:top-3">
+        <div style={stretch ? { transform: `translateY(${-stretch}px)` } : undefined} className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] flex gap-2 sm:top-3">
           <button
             onClick={() => openPdf(pdfSize)}
             disabled={!!sharing}
@@ -468,12 +489,7 @@ export default function RecipeDetail() {
         <ol className="space-y-3">
           {recipe.instructions.map((step, i) => {
             const active = cookMode && i === activeStep
-            // Cook Mode: the amounts this step calls for, under its text. His own picks
-            // from the editor when the step has any, else the ones its text names.
-            const needs = cookMode
-              ? (explicitStepLink(stepLinks, i) ?? stepIngredientIndexes(step, scaledIngredients))
-                  .filter((k) => scaledIngredients[k].name)
-              : []
+            const needs = stepNeeds[i] || []
             return (
               <li
                 key={i}
@@ -490,10 +506,12 @@ export default function RecipeDetail() {
                   <span className={cookMode ? 'text-lg leading-relaxed' : ''}>{step}</span>
                   {needs.length > 0 && (
                     <ul className={`mt-2 space-y-0.5 border-t pt-2 text-sm ${active ? 'border-warm/15' : 'border-warm/10'}`}>
-                      {needs.map((k) => (
-                        <li key={k} className="flex gap-2">
-                          <span className="shrink-0 font-extrabold">{amountText(scaledIngredients[k], k) || '\u2014'}</span>
-                          <span className="min-w-0">{scaledIngredients[k].name}</span>
+                      {needs.map((line) => (
+                        <li key={line.id} className="flex gap-2" data-step-need={line.id}>
+                          <span className="shrink-0 font-extrabold">
+                            {joinAmounts(line.items.map((k) => amountText(scaledIngredients[k], k))) || '\u2014'}
+                          </span>
+                          <span className="min-w-0">{scaledIngredients[line.items[0]].name}</span>
                         </li>
                       ))}
                     </ul>

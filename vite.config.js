@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { parseRecipe, fetchPage } from './api/_lib/recipe.js'
+import { buildCookPlan } from './api/_lib/cookPlan.js'
 
 // Local-dev mirror of the Vercel serverless functions in api/. In production
 // Vercel runs api/parse.js and api/recipe-proxy.js; locally `npm run dev` uses
@@ -46,6 +47,26 @@ function devApi() {
             res.statusCode = 500
             res.setHeader('Content-Type', 'application/json')
             res.end(JSON.stringify({ error: err?.message || 'Parse failed' }))
+          }
+        })
+      })
+
+      // POST /api/cook-plan
+      server.middlewares.use('/api/cook-plan', (req, res) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405
+          res.end(JSON.stringify({ error: 'Method not allowed' }))
+          return
+        }
+        let raw = ''
+        req.on('data', (chunk) => { raw += chunk })
+        req.on('end', async () => {
+          res.setHeader('Content-Type', 'application/json')
+          try {
+            res.end(JSON.stringify(await buildCookPlan(JSON.parse(raw || '{}'))))
+          } catch (err) {
+            res.statusCode = 500
+            res.end(JSON.stringify({ error: err?.message || 'Plan failed' }))
           }
         })
       })

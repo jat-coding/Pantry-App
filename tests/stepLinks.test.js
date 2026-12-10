@@ -165,3 +165,12 @@ test('sanitize re-points links past empty steps it drops on load', () => {
   assert.deepEqual(r.instructions, ['two', 'four'])
   assert.deepEqual(r.stepIngredientLinks, { 0: [1], 1: [0, 1] })
 })
+
+test('stepIngredientIndexes: a full name beats another ingredient\'s last-word fallback', () => {
+  // The Brussels sprouts recipe: step 10 names black pepper; cayenne pepper must not steal it.
+  const ings = [{ name: 'salt' }, { name: 'black pepper' }, { name: 'garlic powder' }, { name: 'cayenne pepper (optional)' }]
+  assert.deepEqual(stepIngredientIndexes('Add the salt, black pepper, and garlic powder. Toss well to coat.', ings), [0, 1, 2])
+  assert.deepEqual(stepIngredientIndexes('Stir in the maple syrup, brown sugar, and cayenne pepper.', ings), [3])
+  // Fallback still works when the full name isn't there.
+  assert.deepEqual(stepIngredientIndexes('Simmer the pepper mix.', [{ name: 'black pepper' }]), [0])
+})

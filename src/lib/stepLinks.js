@@ -88,3 +88,6 @@ export function explicitStepLink(links, s) {
   const list = links && typeof links === 'object' ? links[s] : undefined
   return Array.isArray(list) ? list : null
 }
+
+// Cook view once-only rule: see stepNeedsOnce.js (onceAcrossSteps), the single shared pass.
+

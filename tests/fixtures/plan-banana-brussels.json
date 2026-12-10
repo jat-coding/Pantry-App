@@ -1,0 +1,478 @@
+{
+  "steps": [
+    {
+      "id": "s0",
+      "recipeId": "guest-r0",
+      "text": "Spray loaf pan and line with parchment",
+      "startMin": 0,
+      "minutes": 5,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s1",
+      "recipeId": "guest-r0",
+      "text": "Cream butter with brown and white sugar until fluffy",
+      "startMin": 5,
+      "minutes": 10,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": "stand mixer"
+    },
+    {
+      "id": "s2",
+      "recipeId": "guest-r0",
+      "text": "Add mashed banana and mix",
+      "startMin": 15,
+      "minutes": 5,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": "stand mixer"
+    },
+    {
+      "id": "s3",
+      "recipeId": "guest-r0",
+      "text": "Add eggs, vanilla paste and molasses, mix (it will look split)",
+      "startMin": 20,
+      "minutes": 7,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": "stand mixer"
+    },
+    {
+      "id": "s4",
+      "recipeId": "guest-r0",
+      "text": "Whisk flour, baking soda and salt in a separate bowl",
+      "startMin": 27,
+      "minutes": 8,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s5",
+      "recipeId": "guest-r0",
+      "text": "Add dry ingredients to wet and mix",
+      "startMin": 35,
+      "minutes": 7,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": "stand mixer"
+    },
+    {
+      "id": "s6",
+      "recipeId": "",
+      "text": "Preheat oven to 325°F",
+      "startMin": 37,
+      "minutes": 20,
+      "estimated": true,
+      "handsOff": true,
+      "ovenTempF": 325,
+      "equipment": "oven"
+    },
+    {
+      "id": "s7",
+      "recipeId": "guest-r0",
+      "text": "Add buttermilk half at a time, mixing after each, then the maple syrup",
+      "startMin": 42,
+      "minutes": 10,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": "stand mixer"
+    },
+    {
+      "id": "s8",
+      "recipeId": "guest-r0",
+      "text": "Pour batter into the loaf pan",
+      "startMin": 52,
+      "minutes": 5,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s9",
+      "recipeId": "guest-r0",
+      "text": "Put loaf in the oven",
+      "startMin": 57,
+      "minutes": 1,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": 325,
+      "equipment": "oven"
+    },
+    {
+      "id": "s10",
+      "recipeId": "guest-r1",
+      "text": "Fill pot with salted water and put on to boil",
+      "startMin": 58,
+      "minutes": 2,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": "large pot"
+    },
+    {
+      "id": "s11",
+      "recipeId": "guest-r0",
+      "text": "Bake at 325°F until deep golden and 200-205°F inside; start checking at 60 min",
+      "startMin": 58,
+      "minutes": 70,
+      "estimated": false,
+      "handsOff": true,
+      "ovenTempF": 325,
+      "equipment": "oven"
+    },
+    {
+      "id": "s12",
+      "recipeId": "guest-r1",
+      "text": "Trim stems and remove loose leaves from sprouts",
+      "startMin": 60,
+      "minutes": 10,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s13",
+      "recipeId": "guest-r1",
+      "text": "Water comes to a boil",
+      "startMin": 60,
+      "minutes": 15,
+      "estimated": true,
+      "handsOff": true,
+      "ovenTempF": null,
+      "equipment": "large pot"
+    },
+    {
+      "id": "s14",
+      "recipeId": "guest-r1",
+      "text": "Make an ice bath",
+      "startMin": 70,
+      "minutes": 3,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s15",
+      "recipeId": "guest-r1",
+      "text": "Add sprouts to boiling water",
+      "startMin": 75,
+      "minutes": 2,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": "large pot"
+    },
+    {
+      "id": "s16",
+      "recipeId": "guest-r1",
+      "text": "Boil sprouts",
+      "startMin": 77,
+      "minutes": 5,
+      "estimated": false,
+      "handsOff": true,
+      "ovenTempF": null,
+      "equipment": "large pot"
+    },
+    {
+      "id": "s17",
+      "recipeId": "guest-r1",
+      "text": "Move sprouts to the ice bath",
+      "startMin": 82,
+      "minutes": 2,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s18",
+      "recipeId": "guest-r1",
+      "text": "Fry bacon in the pan until crispy",
+      "startMin": 84,
+      "minutes": 12,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": "skillet"
+    },
+    {
+      "id": "s19",
+      "recipeId": "guest-r1",
+      "text": "Sprouts cool in the ice bath",
+      "startMin": 84,
+      "minutes": 12,
+      "estimated": true,
+      "handsOff": true,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s20",
+      "recipeId": "guest-r1",
+      "text": "Remove bacon, save the grease in a bowl",
+      "startMin": 96,
+      "minutes": 2,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": "skillet"
+    },
+    {
+      "id": "s21",
+      "recipeId": "guest-r1",
+      "text": "Drain sprouts and pat dry",
+      "startMin": 98,
+      "minutes": 7,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s22",
+      "recipeId": "guest-r1",
+      "text": "Slice each sprout in half into a bowl",
+      "startMin": 105,
+      "minutes": 12,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s23",
+      "recipeId": "guest-r1",
+      "text": "Drizzle bacon grease over sprouts",
+      "startMin": 117,
+      "minutes": 3,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s24",
+      "recipeId": "guest-r1",
+      "text": "Add salt, pepper and garlic powder, toss well",
+      "startMin": 120,
+      "minutes": 5,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s25",
+      "recipeId": "guest-r0",
+      "text": "Take loaf out of the oven",
+      "startMin": 128,
+      "minutes": 2,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": "oven"
+    },
+    {
+      "id": "s26",
+      "recipeId": "guest-r0",
+      "text": "Pour maple syrup over loaf, spreading with pastry brush in small sections",
+      "startMin": 130,
+      "minutes": 10,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s27",
+      "recipeId": "guest-r0",
+      "text": "Sprinkle flaky sea salt on top",
+      "startMin": 140,
+      "minutes": 3,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s28",
+      "recipeId": "",
+      "text": "Preheat oven to 400°F",
+      "startMin": 140,
+      "minutes": 15,
+      "estimated": true,
+      "handsOff": true,
+      "ovenTempF": 400,
+      "equipment": "oven"
+    },
+    {
+      "id": "s29",
+      "recipeId": "guest-r1",
+      "text": "Crumble the bacon",
+      "startMin": 143,
+      "minutes": 3,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s30",
+      "recipeId": "guest-r0",
+      "text": "Let loaf cool completely",
+      "startMin": 143,
+      "minutes": 60,
+      "estimated": true,
+      "handsOff": true,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s31",
+      "recipeId": "guest-r1",
+      "text": "Put empty baking sheet in the oven",
+      "startMin": 154,
+      "minutes": 1,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": 400,
+      "equipment": "oven"
+    },
+    {
+      "id": "s32",
+      "recipeId": "guest-r1",
+      "text": "Baking sheet heats",
+      "startMin": 155,
+      "minutes": 5,
+      "estimated": false,
+      "handsOff": true,
+      "ovenTempF": 400,
+      "equipment": "oven"
+    },
+    {
+      "id": "s33",
+      "recipeId": "guest-r1",
+      "text": "Spread sprouts cut side down on the hot sheet, back in oven",
+      "startMin": 160,
+      "minutes": 5,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": 400,
+      "equipment": "oven"
+    },
+    {
+      "id": "s34",
+      "recipeId": "guest-r1",
+      "text": "Roast sprouts until crispy",
+      "startMin": 165,
+      "minutes": 30,
+      "estimated": false,
+      "handsOff": true,
+      "ovenTempF": 400,
+      "equipment": "oven"
+    },
+    {
+      "id": "s35",
+      "recipeId": "guest-r1",
+      "text": "Pour balsamic vinegar into the bacon pan",
+      "startMin": 173,
+      "minutes": 2,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": "skillet"
+    },
+    {
+      "id": "s36",
+      "recipeId": "guest-r1",
+      "text": "Simmer vinegar until reduced",
+      "startMin": 175,
+      "minutes": 8,
+      "estimated": true,
+      "handsOff": true,
+      "ovenTempF": null,
+      "equipment": "skillet"
+    },
+    {
+      "id": "s37",
+      "recipeId": "guest-r1",
+      "text": "Stir in maple syrup, brown sugar and cayenne",
+      "startMin": 183,
+      "minutes": 3,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": "skillet"
+    },
+    {
+      "id": "s38",
+      "recipeId": "guest-r1",
+      "text": "Simmer until glaze coats the back of a spoon",
+      "startMin": 186,
+      "minutes": 8,
+      "estimated": true,
+      "handsOff": true,
+      "ovenTempF": null,
+      "equipment": "skillet"
+    },
+    {
+      "id": "s39",
+      "recipeId": "guest-r1",
+      "text": "Transfer roasted sprouts to a large bowl",
+      "startMin": 195,
+      "minutes": 3,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s40",
+      "recipeId": "guest-r1",
+      "text": "Drizzle glaze over sprouts, top with crumbled bacon",
+      "startMin": 198,
+      "minutes": 3,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    },
+    {
+      "id": "s41",
+      "recipeId": "guest-r1",
+      "text": "Toss gently and serve right away",
+      "startMin": 201,
+      "minutes": 2,
+      "estimated": true,
+      "handsOff": false,
+      "ovenTempF": null,
+      "equipment": ""
+    }
+  ],
+  "clashes": [
+    {
+      "issue": "Oven temperatures: banana bread needs 325°F and the sprouts need 400°F, and there is only one oven.",
+      "fix": "Bake the banana bread first at 325°F. Raise the oven to 400°F after the loaf comes out, then roast the sprouts. The loaf cools while the sprouts roast, so both finish together."
+    },
+    {
+      "issue": "Skillet: the bacon is fried in it and the balsamic glaze is made in the same pan.",
+      "fix": "Fry the bacon early and pour the grease into a bowl. Wipe the pan, then use it for the glaze while the sprouts roast."
+    }
+  ],
+  "totalMinutes": 203,
+  "model": "claude-sonnet-5-5"
+}

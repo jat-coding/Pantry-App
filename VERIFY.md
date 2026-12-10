@@ -112,6 +112,30 @@ How to check work on this project for real.
 - iPhone viewport width (390px) — this is a phone-first app; also sanity-check desktop
   width since there's a sidebar layout at `sm:` breakpoint.
 
+## Cook Mode step ingredients — added after a 2026-11-22 send-back
+
+- Each ingredient shows under the FIRST step that uses it and never again (display-only;
+  saved `stepIngredientLinks` untouched). Check on a long real recipe (his "The Best Brussels
+  Sprouts Recipe", 21 steps: balsamic under step 14 only, cayenne under 16, black pepper under
+  10): count repeated ingredient lines across all blocks = 0, and Next then Prev keeps it.
+  Script: `artifacts/pantry-cook-once/click.mjs` (guest mode + injected recipe).
+- Combined Cook plan (v1.41.3): same once-only rule across the whole timeline, keyed by recipe +
+  ingredient row. Check with a real model plan (artifacts/pantry-cook-plan/plan-2-4.json via
+  `artifacts/pantry-cookplan-amounts/click.mjs`): repeated lines 0 AND every ingredient placed
+  somewhere (the model rewords steps, so a strict matcher silently drops "chicken thighs" etc.).
+  The plan uses the matcher's `{ loose: true }` mode; single Cook Mode must not.
+- v1.41.4 (2026-11-29, 3rd round): the once-only rule is ONE shared pass,
+  `src/lib/stepNeedsOnce.js` `onceAcrossSteps`, keyed by normalized ingredient identity
+  (`ingredientIdentity`: ignores qty, case, plural, "Grade A", prep words; keeps brown vs white
+  sugar, sea salt vs salt apart). Both views render only its output; rows of one ingredient fold
+  into one line with both amounts. `tests/stepNeedsOnce.test.js` has the maple syrup + balsamic
+  cases and a guard that every page matching steps to ingredients calls `onceAcrossSteps`. Real
+  render check: `artifacts/pantry-dedupe-r3/click.mjs` (banana bread + Brussels sprouts in Cook
+  Mode and a real model plan), repeats counted by identity, must be 0. Also check which build he
+  is on: the fix is not live until pushed.
+- After any change to `stepIngredients.js`, diff old vs new matcher output over all saved
+  recipes (read-only runQuery through scripts/broker/firebase-api) and read the changed steps.
+
 ## Recipe PDF export (`src/lib/recipePdf.jsx`) — added after a 2026-10-17 send-back
 
 - Generate a PDF for a recipe that has a real Firebase-Storage photo (not just a recipe
@@ -174,6 +198,26 @@ How to check work on this project for real.
 - Before calling a string literal a bug, check its bytes (`od -c`). `searchUsers`' upper
   bound was a raw invisible U+F8FF that read as `t + ''` and got written up as an
   exact-match bug. It is now the escape `'\uf8ff'`; keep invisible characters as escapes.
+
+## Cook plan (multi-recipe, `src/pages/CookPlan.jsx`, `api/_lib/cookPlan.js`) -- added 2026-11-22 (v1.41.0)
+
+- `npm test` covers `tests/cookPlan.test.js` (payload trimming, cache key, schedule math, oven-clash backstop, reply parsing).
+- Click-through: `/home/roni/agent/artifacts/pantry-cook-plan/click-through.mjs` (guest + a 425F sheet-pan fixture
+  recipe injected into the guest samples so an oven clash exists). It counts `/api/cook-plan` calls: reopening or
+  re-picking the same recipes must make zero new calls; ticks must survive a reload.
+- No `ANTHROPIC_API_KEY` on this machine: the real endpoint answers the "not configured" error (that is the retry-state
+  check). Plan content was checked by running the exact server prompt through the claude CLI on the same model id and
+  the real `planFromText` parser (`/tmp`-style script in the artifact folder notes). First real API call happens on Vercel.
+
+### Cook plan timing buffers (v1.41.1, 2026-11-22)
+
+- Buffers are applied on the client by `withBuffers` in `src/lib/cookPlan.js` (so cached plans get them too):
+  hands-on 25%, hands-off 15%, floor 2 min (1 min for steps under 5 min), by stretching the time axis so order,
+  overlaps and "Meanwhile" pairings are unchanged; then a slack gap (10% of the work time, 5 to 15 min) before eat-at.
+- Check: Food ready = eat-at minus the slack, the last step ends exactly at Food ready, the "Includes N min buffer"
+  line is visible, every step reads "about N min", and the Total tile stays on one line at 390px.
+- Click-through: `/home/roni/agent/artifacts/pantry-cook-buffers/click-buffers.mjs`.
+- The model prompt must keep its "Be conservative with every duration" line (unit test asserts it).
 
 ## Images all broken at once -- check Storage billing FIRST (2026-11-08 incident)
 
