@@ -61,6 +61,8 @@ export async function createRecipe(data, user, extra = {}) {
     stepIngredientLinks: data.stepIngredientLinks || {},
     prepTime: data.prepTime || { value: 0, unit: 'min' },
     cookTime: data.cookTime || { value: 0, unit: 'min' },
+    // Slow cooker low/high hours read from the instructions (src/lib/slowCooker.js).
+    ...(data.cookTimeNote ? { cookTimeNote: String(data.cookTimeNote) } : {}),
     servings: Number(data.servings) || 1,
     imageUrl: data.imageUrl || '',
     // Was missing: the editor uploads the clip, sets form.videoUrl, and this literal

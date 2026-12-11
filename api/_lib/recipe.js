@@ -7,6 +7,7 @@
 
 import Anthropic from '@anthropic-ai/sdk'
 import { dropHeadingsLabelRepeats } from './ingredientHeading.js'
+import { withSlowCookerTime } from '../../src/lib/slowCooker.js'
 import { cleanIngredientRow, cleanStep, isStepHeading } from './recipeText.js'
 
 // Same model as the Cook plan (api/_lib/cookPlan.js COOK_PLAN_MODEL on the Cook branch).
@@ -217,6 +218,11 @@ function extractJson(text) {
 // Guarantee the recipe shape the client expects, so the editor can never crash
 // on a null/missing field. Mirrors src/lib/recipeShape.js.
 export function coerceRecipe(r) {
+  // Slow cooker recipes: fill the cook time from the instructions when missing.
+  return withSlowCookerTime(coerceRecipeShape(r))
+}
+
+function coerceRecipeShape(r) {
   const o = r && typeof r === 'object' ? r : {}
   const time = (t, d) => ({
     value: Number.isFinite(Number(t?.value)) ? Number(t.value) : d,

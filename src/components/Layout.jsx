@@ -6,6 +6,7 @@ import { useToast } from './Toast.jsx'
 import ImportModal from '../pages/ImportModal.jsx'
 import ScrollMemory from './ScrollMemory.jsx'
 import { useNavStyle } from '../lib/navStyle.js'
+import { useBottomPin } from '../lib/viewportPin.js'
 import { tap } from '../lib/haptics.js'
 import {
   GroceryIcon, CookIcon, PantryIcon, FriendsIcon, ProfileIcon, PlusIcon, LinkIcon, EditIcon,
@@ -67,6 +68,7 @@ export default function Layout() {
   const [sharedUrl, setSharedUrl] = useState('')
   const location = useLocation()
   const nav = useNavStyle()
+  const pinShift = useBottomPin()
   const tabBarRef = useRef(null)
   const pillRef = useRef(null)
   const pillShownRef = useRef(false)
@@ -257,7 +259,8 @@ export default function Layout() {
       {!cookMode && !keyboardOpen && (
       <nav
         className={`fixed inset-x-0 bottom-0 z-40 flex justify-center pb-[calc(env(safe-area-inset-bottom)+var(--nav-bottom))] sm:hidden ${nav.wrap}`}
-        style={{ '--nav-bottom': nav.bottom }}
+        data-tab-bar
+        style={{ '--nav-bottom': nav.bottom, transform: pinShift ? `translateY(${pinShift}px)` : undefined }}
       >
         <div ref={tabBarRef} className={`relative flex items-center gap-1 px-2 py-1.5 ${nav.bar}`}>
           <div

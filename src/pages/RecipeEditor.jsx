@@ -9,6 +9,7 @@ import { snapshotImage } from '../lib/imageSnapshot.js'
 import { CATEGORIES } from '../lib/categories.js'
 import { parseQty } from '../lib/scaling.js'
 import { sanitizeRecipe } from '../lib/recipeShape.js'
+import { withSlowCookerTime } from '../lib/slowCooker.js'
 import { cleanIngredientRow } from '../../api/_lib/recipeText.js'
 import { stepIngredientIndexes } from '../lib/stepIngredients.js'
 import {
@@ -204,7 +205,7 @@ export default function RecipeEditor() {
     // carry the step links through the same drop so they still point at the right ones.
     const ingredientMap = keepMap(form.ingredients, (i) => i.name.trim())
     const stepMap = keepMap(form.instructions, (s) => s.trim())
-    const clean = {
+    const clean = withSlowCookerTime({
       ...form,
       categories,
       category: categories[0], // keep a primary for back-compat / sorting
@@ -216,7 +217,7 @@ export default function RecipeEditor() {
         .map((i) => { const r = cleanIngredientRow({ qty: parseQty(i.qty), unit: i.unit.trim(), name: i.name.trim() }); return { qty: r.qty, unit: r.unit, name: r.name } }),
       instructions: form.instructions.map((s) => s.trim()).filter(Boolean),
       stepIngredientLinks: remapStepLinks(form.stepIngredientLinks, stepMap, ingredientMap),
-    }
+    }, { onlyIfMissing: true })
     setSaving(true)
     setDirty(false) // clear the unsaved-changes guard before navigating
     try {

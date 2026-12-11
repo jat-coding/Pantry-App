@@ -220,19 +220,70 @@ function weightToKitchen(unit, name) {
   return isWeight(unit) && gramsPerCup(name) != null
 }
 
-// The units a quantity can be re-expressed in. Empty for anything we can't
-// convert ("clove", "pkg", no unit at all) — those stay plain text.
+// Pourable things the liquid table leaves out because they're also in the density
+// table (honey, vanilla extract) or never needed the oz -> fl oz switch (sauces,
+// spirits). Only used to pick which units the picker offers (measureKind below).
+const POURABLE = {
+  sauce: true, 'soy sauce': true, 'hot sauce': true, 'fish sauce': true, worcestershire: true,
+  sriracha: true, honey: true, syrup: true, 'maple syrup': true, 'corn syrup': true, molasses: true,
+  extract: true, 'vanilla extract': true, 'almond extract': true, coffee: true, espresso: true, tea: true,
+  beer: true, liquor: true, rum: true, vodka: true, tequila: true, bourbon: true, whiskey: true,
+  brandy: true, sherry: true, sake: true, mirin: true, kefir: true, 'liquid smoke': true,
+  'sauce mix': null, 'sauce packet': null, 'tea bag': null, 'tea bags': null, 'coffee grounds': null,
+  'ground coffee': null, 'instant coffee': null,
+}
+const POURABLE_KEYS = Object.keys(POURABLE).sort((a, b) => b.length - a.length)
+
+// What an ingredient is measured as (2026-12-10 flag: liquids and dry goods were
+// both offered every unit). 'liquid' = volume units incl. fl oz/pt/qt/gal/ml/L,
+// 'dry' = cup/tbsp/tsp and weights only, 'count' = no convertible unit (eggs,
+// cloves, cans, slices): those keep their own word and get no picker.
+export function measureKind(rawUnit, name) {
+  const unit = effectiveUnit(rawUnit, name)
+  if (!familyFor(unit)) return 'count'
+  if (isLiquidName(name)) return 'liquid'
+  const pour = matchKey(POURABLE_KEYS, name)
+  const notLiquid = matchKey(LIQUID_KEYS, name)
+  if (pour && POURABLE[pour] === true && !(notLiquid && LIQUIDS[notLiquid] === null)) return 'liquid'
+  // Written in a liquid-only unit (fl oz, ml, L) and not a known dry staple or a
+  // false-friend name ("cream cheese"): the recipe is telling us it pours.
+  if (['fl oz', 'ml', 'L'].includes(unit) && gramsPerCup(name) == null && !(notLiquid && LIQUIDS[notLiquid] === null)) return 'liquid'
+  return 'dry'
+}
+
+const LIQUID_VOLUME = ['tsp', 'tbsp', 'fl oz', 'cup', 'pt', 'qt', 'gal', 'ml', 'L']
+const DRY_VOLUME = ['tsp', 'tbsp', 'cup']
+const WEIGHT_UNITS = ['oz', 'lb', 'g', 'kg']
+// Liquid-only measures a dry ingredient never shows (unless the recipe itself wrote it).
+const LIQUID_ONLY = ['fl oz', 'ml', 'L']
+
+// The units a quantity can be re-expressed in, limited to the ones that make sense
+// for this ingredient (measureKind). Empty for anything we can't convert ("clove",
+// "pkg", no unit at all) -- those stay plain text.
 export function compatibleUnits(rawUnit, name) {
   const unit = effectiveUnit(rawUnit, name)
   const f = familyFor(unit)
   if (!f) return []
-  const all = Object.keys(f.units)
-  // A fluid-ounce ingredient lists the kitchen measures first (they're what it
-  // defaults to, see defaultUnitFor), then fl oz itself and the rest. A weighed
-  // ingredient in the density table gets them in front of its weight units.
-  if (isFluidOunce(unit)) return [...KITCHEN_UNITS, ...all.filter((u) => !KITCHEN_UNITS.includes(u))]
-  if (weightToKitchen(unit, name)) return [...KITCHEN_UNITS, ...all]
-  return all
+  const kind = measureKind(rawUnit, name)
+  const density = gramsPerCup(name) != null
+  let list
+  if (f === VOLUME) {
+    if (kind === 'liquid') {
+      // A fluid-ounce ingredient lists the kitchen measures first (they're what it
+      // defaults to, see defaultUnitFor), then fl oz itself and the rest.
+      list = isFluidOunce(unit) ? [...KITCHEN_UNITS, ...LIQUID_VOLUME.filter((u) => !KITCHEN_UNITS.includes(u))] : LIQUID_VOLUME
+    } else {
+      list = density ? [...DRY_VOLUME, ...WEIGHT_UNITS] : [...DRY_VOLUME]
+      // A dry measure the recipe itself wrote (a pint of blueberries) stays pickable
+      // so the reader can switch back to it; fl oz/ml/L on a dry item are dropped
+      // (it defaults to cup/tbsp/tsp instead).
+      if (!list.includes(unit) && !LIQUID_ONLY.includes(unit)) list = [...list, unit]
+    }
+  } else {
+    // Weighed: a known density adds cup/tbsp/tsp in front; never liquid volumes.
+    list = weightToKitchen(unit, name) ? [...KITCHEN_UNITS, ...WEIGHT_UNITS] : [...WEIGHT_UNITS]
+  }
+  return list
 }
 
 // Fluid ounces, and weights of ingredients in GRAMS_PER_CUP, read as
@@ -262,7 +313,10 @@ export function isFluidOunce(unit) {
 const CUP_EPSILON = 0.001
 export function defaultUnitFor(qty, unit, name) {
   const u = effectiveUnit(unit, name)
-  if (!isFluidOunce(u) && !weightToKitchen(u, name)) return u
+  // A dry ingredient written in ml/L/fl oz reads in cup/tbsp/tsp (liquid units are
+  // never offered for it, see compatibleUnits).
+  const dryInLiquidUnit = LIQUID_ONLY.includes(u) && measureKind(unit, name) === 'dry'
+  if (!isFluidOunce(u) && !weightToKitchen(u, name) && !dryInLiquidUnit) return u
   const n = Number(qty)
   if (!Number.isFinite(n) || n <= 0) return 'cup'
   const cups = convertQty(n, u, 'cup', name)

@@ -1,9 +1,19 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.42.0'
+export const APP_VERSION = '1.43.0'
 
 export const CHANGELOG = [
+  {
+    version: '1.43.0',
+    date: '2026-12-10',
+    changes: [
+      'Recipe page: the photo now fills the top of the screen even when you pull down, and the back, share, edit, delete and heart buttons stay pinned at the top while you scroll.',
+      'Unit picker: each ingredient only offers the measurements that fit it. Liquids get fl oz, cup, tbsp, tsp, ml, L, pt, qt and gal. Dry goods get cup, tbsp, tsp and weights. Things you count (eggs, onions, cans) keep their own word.',
+      'Slow cooker recipes: the cook time is read from the instructions (low and high hours shown under Cook). Import, new recipes and video imports fill it in when it is missing, and your saved slow cooker recipes were fixed.',
+      'The bottom tab bar stays on the bottom edge of the screen, even right after typing in the grocery list.',
+    ],
+  },
   {
     version: '1.42.0',
     date: '2026-12-10',

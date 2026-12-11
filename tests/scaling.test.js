@@ -6,15 +6,15 @@ import { compatibleUnits, defaultUnitFor, convertQty, displayQtyIn, gramsPerCup,
 const OZ = 28.3495
 
 test('weighed ingredient in the density table offers cup/tbsp/tsp first', () => {
-  assert.deepEqual(compatibleUnits('oz', 'brown sugar'), ['cup', 'tbsp', 'tsp', 'g', 'kg', 'oz', 'lb'])
+  assert.deepEqual(compatibleUnits('oz', 'brown sugar'), ['cup', 'tbsp', 'tsp', 'oz', 'lb', 'g', 'kg'])
   assert.deepEqual(compatibleUnits('g', 'softened unsalted butter').slice(0, 3), ['cup', 'tbsp', 'tsp'])
 })
 
 test('unknown ingredient stays weight-only', () => {
-  assert.deepEqual(compatibleUnits('oz', 'banana'), ['g', 'kg', 'oz', 'lb'])
+  assert.deepEqual(compatibleUnits('oz', 'banana'), ['oz', 'lb', 'g', 'kg'])
   assert.equal(defaultUnitFor(4, 'oz', 'banana'), 'oz')
   assert.equal(convertQty(4, 'oz', 'cup', 'banana'), 4)
-  assert.deepEqual(compatibleUnits('oz'), ['g', 'kg', 'oz', 'lb'])
+  assert.deepEqual(compatibleUnits('oz'), ['oz', 'lb', 'g', 'kg'])
 })
 
 test('longest match wins and false friends stay weight-only', () => {
@@ -121,7 +121,7 @@ test('false friends with a liquid word stay weight', () => {
   for (const n of ['cream cheese, softened', 'sour cream', 'cream of tartar', 'cream of mushroom soup', 'sweetened condensed milk',
     'milk chocolate, chopped', 'milk chocolate chips', 'water chestnuts', 'tuna in oil', 'oil-packed sun-dried tomatoes', 'creamy peanut butter', 'ice cream'])
     assert.equal(isLiquidName(n), false, n)
-  assert.deepEqual(compatibleUnits('oz', 'cream cheese'), ['g', 'kg', 'oz', 'lb'])
+  assert.deepEqual(compatibleUnits('oz', 'cream cheese'), ['oz', 'lb', 'g', 'kg'])
   assert.equal(defaultUnitFor(8, 'oz', 'cream cheese'), 'oz')
   assert.equal(convertQty(8, 'oz', 'g', 'cream cheese'), 226.796)
   // density-table liquids keep their density, never the fl oz shortcut
@@ -130,7 +130,7 @@ test('false friends with a liquid word stay weight', () => {
 })
 
 test('only plain oz is relabelled, other units of a liquid are untouched', () => {
-  assert.deepEqual(compatibleUnits('g', 'milk'), ['g', 'kg', 'oz', 'lb'])
+  assert.deepEqual(compatibleUnits('g', 'milk'), ['oz', 'lb', 'g', 'kg'])
   assert.equal(defaultUnitFor(200, 'g', 'milk'), 'g')
   assert.equal(defaultUnitFor(1, 'lb', 'water'), 'lb')
   assert.equal(defaultUnitFor(2, 'cup', 'milk'), 'cup')

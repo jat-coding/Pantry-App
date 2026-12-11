@@ -7,6 +7,7 @@ import { extractRecipeFromHtml } from '../lib/jsonld.js'
 import { docxToText } from '../lib/docx.js'
 import { useScrollLock } from '../lib/useScrollLock.js'
 import { sanitizeRecipe } from '../lib/recipeShape.js'
+import { withSlowCookerTime } from '../lib/slowCooker.js'
 import { LinkIcon, VideoIcon, EditIcon, CameraIcon } from '../components/icons.jsx'
 
 const DRAFT_KEY = 'pantry-draft-new'
@@ -131,7 +132,8 @@ export default function ImportModal({ onClose, initialUrl = '' }) {
     // Importers (Claude paste/photo, JSON-LD, video) can return missing/null
     // fields or wrong types. Normalize to the exact shape the editor expects so
     // it never crashes to a blank screen on render.
-    const safe = sanitizeRecipe({ ...recipe, sourceUrl: sourceUrl || recipe?.sourceUrl })
+    // Slow cooker recipes: cook time from the instructions when the source left it out.
+    const safe = withSlowCookerTime(sanitizeRecipe({ ...recipe, sourceUrl: sourceUrl || recipe?.sourceUrl }))
     if (!safe.imageUrl && thumbnailRef.current) safe.imageUrl = thumbnailRef.current
     localStorage.setItem(DRAFT_KEY, JSON.stringify(safe))
     onClose()

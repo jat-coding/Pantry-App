@@ -326,6 +326,15 @@ export default function RecipeDetail() {
       <div className="relative -mx-4 -mt-[calc(env(safe-area-inset-top)+1.25rem)] mb-4 h-[calc(14rem+env(safe-area-inset-top))] sm:-mx-8 sm:-mt-5 sm:h-56">
         {/* Stretchy header: during iOS pull-down overscroll the media grows upward by the
             overscroll amount (bottom edge anchored), so no cream gap shows above it. */}
+        {/* Overscroll filler (2026-12-10 flag): a quick pull-down on iPhone rubber-bands the
+            page faster than the stretch above repaints, which showed a cream band above the
+            photo. This copy of the photo sits just ABOVE the hero, in the area iOS paints
+            while overscrolled, so the top always reads as photo edge to edge. Invisible at rest. */}
+        {!recipe.videoUrl && recipe.imageUrl && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-full h-[100vh] overflow-hidden sm:hidden">
+            <SafeImage src={recipe.imageUrl} alt="" className="h-full w-full scale-110 object-cover object-bottom blur-md" fallback={<div className="h-full w-full bg-peach/40" />} />
+          </div>
+        )}
         <div className="absolute inset-x-0 bottom-0 overflow-hidden sm:rounded-b-3xl" style={{ height: `calc(100% + ${stretch}px)` }}>
         {recipe.videoUrl ? (
           <video src={recipe.videoUrl} controls playsInline className="h-full w-full bg-black object-cover" />
@@ -338,15 +347,17 @@ export default function RecipeDetail() {
             } />
         )}
         </div>
-        {/* Pulled down by the same safe-area inset the hero now extends into, so these
-            stay clear of the status bar/notch instead of sitting under it. */}
+        {/* Pinned (2026-12-10 flag): on the phone the back button and the action buttons are
+            fixed under the status bar, so they stay on screen and follow while you scroll
+            down. Hidden in Cook Mode, whose own top bar takes that spot. On the desktop
+            layout they stay inside the hero as before. */}
         <button
           onClick={() => goBack('/')}
-          style={stretch ? { transform: `translateY(${-stretch}px)` } : undefined}
-          className="absolute left-3 top-[calc(env(safe-area-inset-top)+0.75rem)] flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow-card backdrop-blur sm:top-3"
+          data-pinned-top
+          className={`fixed left-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-30 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow-card backdrop-blur sm:absolute sm:top-3 ${cookMode ? 'hidden' : ''}`}
           aria-label="Back"
         ><ChevronLeft className="h-5 w-5 text-warm" strokeWidth={2.2} aria-hidden="true" /></button>
-        <div style={stretch ? { transform: `translateY(${-stretch}px)` } : undefined} className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] flex gap-2 sm:top-3">
+        <div data-pinned-top className={`fixed right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] z-30 flex gap-2 sm:absolute sm:top-3 ${cookMode ? 'hidden' : ''}`}>
           <button
             onClick={() => openPdf(pdfSize)}
             disabled={!!sharing}
@@ -391,7 +402,7 @@ export default function RecipeDetail() {
       {/* Stats */}
       <div className="mb-4 grid grid-cols-3 gap-2">
         <Stat label="Prep" value={timeLabel(recipe.prepTime)} />
-        <Stat label="Cook" value={timeLabel(recipe.cookTime)} />
+        <Stat label="Cook" value={timeLabel(recipe.cookTime)} note={recipe.cookTimeNote} />
         <Stat label="Servings" value={scaledServings} />
       </div>
 
@@ -585,11 +596,12 @@ export default function RecipeDetail() {
   )
 }
 
-function Stat({ label, value }) {
+function Stat({ label, value, note }) {
   return (
     <div className="card flex flex-col items-center py-3">
       <span className="text-xs font-bold uppercase tracking-wide text-warm-soft">{label}</span>
       <span className="text-lg font-extrabold">{value}</span>
+      {note && <span className="px-1 text-center text-[11px] font-bold leading-tight text-warm-soft">{note}</span>}
     </div>
   )
 }
