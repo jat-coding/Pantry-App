@@ -1,9 +1,18 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.41.7'
+export const APP_VERSION = '1.42.0'
 
 export const CHANGELOG = [
+  {
+    version: '1.42.0',
+    date: '2026-12-10',
+    changes: [
+      'Smoother taps: buttons now press in a little and spring back, the same feel as Jacked. Small round buttons on the Social screen and recipe page are bigger and easier to hit.',
+      'Softer, deeper cards and a warm glow under the main orange button. The bottom bar is a bit more solid so recipe text no longer shows through the icons.',
+      'Cleaner wording in a few messages, and headings no longer leave a single word on its own line.',
+    ],
+  },
   {
     version: '1.41.7',
     date: '2026-12-10',

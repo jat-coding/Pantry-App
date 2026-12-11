@@ -125,7 +125,7 @@ export default function Pantry() {
         <button
           onClick={() => setShowHelp(true)}
           aria-label="How to use Pantry"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-zinc-800 shadow-card transition active:scale-90 hover:bg-eggshell"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-zinc-800 shadow-card transition active:scale-[.94] hover:bg-eggshell"
         >
           <HelpIcon className="h-6 w-6" />
         </button>

@@ -27,7 +27,7 @@ export default class ErrorBoundary extends Component {
           <div className="flex justify-center text-cta"><PantryIcon className="h-12 w-12" /></div>
           <h1 className="text-xl font-extrabold">Something went wrong</h1>
           <p className="text-sm text-warm-soft">
-            The app hit an unexpected error. Reloading usually fixes it — your saved
+            The app hit an unexpected error. Reloading usually fixes it, and your saved
             recipes are safe.
           </p>
           <button className="btn-peach w-full" onClick={() => window.location.reload()}>

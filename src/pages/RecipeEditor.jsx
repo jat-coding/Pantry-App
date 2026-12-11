@@ -311,7 +311,7 @@ export default function RecipeEditor() {
       </Field>
 
       <Field label="Categories">
-        <p className="mb-2 text-xs text-warm-soft">Pick one or more — e.g. a dish can be both Snacks and Lunch.</p>
+        <p className="mb-2 text-xs text-warm-soft">Pick one or more. A dish can be both Snacks and Lunch.</p>
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((c) => {
             const active = (form.categories || [form.category]).includes(c)

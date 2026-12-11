@@ -11,7 +11,7 @@ export default function ConfirmDialog({ message, confirmLabel = 'OK', danger = f
           <button onClick={onCancel} className="btn-ghost flex-1">Cancel</button>
           <button
             onClick={onConfirm}
-            className={`flex-1 rounded-2xl px-5 py-3 font-bold shadow-card transition active:scale-95 ${
+            className={`flex-1 rounded-2xl px-5 py-3 font-bold shadow-card transition active:scale-[.97] ${
               danger ? 'bg-red-600 text-white' : 'bg-cta text-white'
             }`}
           >{confirmLabel}</button>

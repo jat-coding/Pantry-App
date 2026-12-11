@@ -231,7 +231,7 @@ function WhatCanIMake({ recipes }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-warm-soft">Add ingredients you have — we’ll rank recipes you can make.</p>
+      <p className="text-sm text-warm-soft">Add ingredients you have and we’ll rank recipes you can make.</p>
       <div className="flex gap-2">
         <input className="input" placeholder="e.g. eggs" value={draft}
           onChange={(e) => setDraft(e.target.value)}

@@ -312,7 +312,7 @@ export default function RecipeDetail() {
           <span className="font-extrabold">Cook Mode</span>
           <button
             onClick={() => { setCookMode(false); setActiveStep(0) }}
-            className="flex items-center gap-1 rounded-full bg-eggshell px-3 py-1.5 text-sm font-bold text-warm shadow-card active:scale-95"
+            className="flex items-center gap-1 rounded-full bg-eggshell px-3 py-1.5 text-sm font-bold text-warm shadow-card active:scale-[.97]"
             aria-label="Exit Cook Mode"
           >Exit <X className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" /></button>
         </div>
@@ -350,7 +350,7 @@ export default function RecipeDetail() {
           <button
             onClick={() => openPdf(pdfSize)}
             disabled={!!sharing}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-zinc-800 shadow-card backdrop-blur active:scale-90"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-zinc-800 shadow-card backdrop-blur active:scale-[.94]"
             aria-label={sharing ? 'Creating PDF' : 'Share recipe as PDF'}
             aria-busy={!!sharing}
           >{sharing && !previewPdf
@@ -372,7 +372,7 @@ export default function RecipeDetail() {
           )}
           <button
             onClick={() => (canWrite ? togglePantry(recipe.id) : toast('Log in to save recipes'))}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-zinc-800 shadow-card backdrop-blur active:scale-90"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-zinc-800 shadow-card backdrop-blur active:scale-[.94]"
             aria-label="Toggle pantry"
           ><HeartIcon filled={inPantry} className="h-5 w-5" /></button>
         </div>

@@ -51,7 +51,7 @@ function OfflineBanner() {
   if (!offline) return null
   return (
     <div className="sticky top-0 z-50 bg-warm/90 py-1 text-center text-xs font-bold text-eggshell">
-      You're offline — showing saved recipes
+      You're offline. Showing saved recipes.
     </div>
   )
 }
@@ -271,7 +271,7 @@ export default function Layout() {
           <button
             onClick={() => setShowAddMenu((s) => !s)}
             aria-label="Add a recipe"
-            className={`relative z-20 -mt-4 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-cta text-white shadow-card-hover ring-4 transition active:scale-90 hover:bg-cta-dark ${nav.ring} ${showAddMenu ? 'rotate-45' : ''}`}
+            className={`relative z-20 -mt-4 flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-cta text-white shadow-cta ring-4 transition active:scale-[.94] hover:bg-cta-dark ${nav.ring} ${showAddMenu ? 'rotate-45' : ''}`}
           >
             <PlusIcon className="h-7 w-7" />
           </button>

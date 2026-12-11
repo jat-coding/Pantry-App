@@ -60,7 +60,7 @@ export default function RecipeCard({ recipe, showPocket = false, onPocket, pocke
 
         <span
           onClick={handleHeart}
-          className={`absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow-card backdrop-blur transition active:scale-90 ${
+          className={`absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow-card backdrop-blur transition active:scale-[.94] ${
             popping ? 'animate-pop' : ''
           }`}
           role="button"

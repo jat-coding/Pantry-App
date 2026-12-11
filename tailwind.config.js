@@ -34,8 +34,14 @@ export default {
         '2xl': '1rem',
       },
       boxShadow: {
-        card: '0 4px 16px rgba(44, 36, 22, 0.08)',
-        'card-hover': '0 10px 28px rgba(44, 36, 22, 0.14)',
+        // Layered, like Jacked's lifted surfaces: a tight contact shadow plus a soft ambient one.
+        card: '0 1px 2px rgba(44, 36, 22, 0.06), 0 6px 18px -6px rgba(44, 36, 22, 0.12)',
+        'card-hover': '0 2px 4px rgba(44, 36, 22, 0.08), 0 14px 30px -10px rgba(44, 36, 22, 0.2)',
+        // Terracotta glow under the primary action (Jacked's accent glow, in Pantry's color).
+        cta: '0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 8px 18px -8px rgba(190, 83, 31, 0.6)',
+      },
+      transitionTimingFunction: {
+        DEFAULT: 'cubic-bezier(0.22, 0.61, 0.36, 1)',
       },
       keyframes: {
         pop: {

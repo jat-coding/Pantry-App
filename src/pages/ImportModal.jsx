@@ -122,7 +122,7 @@ export default function ImportModal({ onClose, initialUrl = '' }) {
   function fail(message, { deepReadable = false } = {}) {
     setError(message)
     setOfferDeepRead(deepReadable)
-    toast('Import failed — see details')
+    toast('Import failed. See details.')
   }
 
   // sourceUrl: the page or video link it was imported from (URL and Video tabs), so
@@ -172,7 +172,7 @@ export default function ImportModal({ onClose, initialUrl = '' }) {
       }
       const reason = unusableReason(recipe)
       if (reason) {
-        throw new Error(`Couldn't build a complete recipe — ${reason}. Try the Paste tab with the full recipe text.`)
+        throw new Error(`Couldn't build a complete recipe: ${reason}. Try the Paste tab with the full recipe text.`)
       }
       handoffToEditor(recipe, target)
     } catch (err) {
@@ -193,7 +193,7 @@ export default function ImportModal({ onClose, initialUrl = '' }) {
         onProgress: (c) => setProgress(progressFromCheckIn(c)),
       })
       const reason = unusableReason(recipe)
-      if (reason) throw new Error(`Couldn't build a complete recipe from the video itself — ${reason}.`)
+      if (reason) throw new Error(`Couldn't build a complete recipe from the video itself: ${reason}.`)
       handoffToEditor(recipe, videoUrl.trim())
     } catch (err) {
       fail(err.message || 'Could not read that video')
@@ -229,7 +229,7 @@ export default function ImportModal({ onClose, initialUrl = '' }) {
     )
     const reason = unusableReason(recipe)
     if (reason) {
-      const e = new Error(`Couldn't build a complete recipe — ${reason}. The description may only summarise the dish.`)
+      const e = new Error(`Couldn't build a complete recipe: ${reason}. The description may only summarise the dish.`)
       e.deepReadable = true
       throw e
     }
@@ -242,7 +242,7 @@ export default function ImportModal({ onClose, initialUrl = '' }) {
     try {
       const recipe = await normalizeRecipeText(text.trim())
       const reason = unusableReason(recipe)
-      if (reason) throw new Error(`Couldn't build a complete recipe — ${reason}. Add the missing details and try again.`)
+      if (reason) throw new Error(`Couldn't build a complete recipe: ${reason}. Add the missing details and try again.`)
       handoffToEditor(recipe)
     } catch (err) {
       fail(err.message || 'Could not parse recipe')
@@ -289,8 +289,8 @@ export default function ImportModal({ onClose, initialUrl = '' }) {
       if (reason) {
         throw new Error(
           kind === 'image'
-            ? `Couldn't build a complete recipe — ${reason}. Make sure the whole recipe is visible and in focus.`
-            : `Couldn't build a complete recipe — ${reason}. Check the file contains the full recipe.`,
+            ? `Couldn't build a complete recipe: ${reason}. Make sure the whole recipe is visible and in focus.`
+            : `Couldn't build a complete recipe: ${reason}. Check the file contains the full recipe.`,
         )
       }
       handoffToEditor(recipe)
@@ -337,7 +337,7 @@ export default function ImportModal({ onClose, initialUrl = '' }) {
         {tab === 'video' && (
           <div className="space-y-3">
             <p className="text-sm text-warm-soft">
-              Paste a cooking video link — YouTube, TikTok, Instagram, or Facebook. Claude
+              Paste a cooking video link: YouTube, TikTok, Instagram, or Facebook. Claude
               reads the video's caption/description to build the recipe first; if that
               doesn't have it, you can have Pantry watch and listen to the video itself.
             </p>
@@ -391,7 +391,7 @@ function ProgressBar({ busy, status, progress }) {
   if (!busy || !progress) return null
   return (
     <div className="space-y-1">
-      <p className="text-xs font-bold text-warm-soft">{status} — {progress.remainingLabel}</p>
+      <p className="text-xs font-bold text-warm-soft">{status}: {progress.remainingLabel}</p>
       <div className="h-2 w-full overflow-hidden rounded-full bg-white">
         <div className="h-full rounded-full bg-peach-dark transition-all duration-500"
           style={{ width: `${progress.pct}%` }} />

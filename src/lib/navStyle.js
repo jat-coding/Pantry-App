@@ -17,7 +17,7 @@ export const NAV_STYLES = [
     hint: 'Blurred, the page shows through',
     bottom: '0.125rem',
     wrap: 'px-3',
-    bar: 'rounded-full border border-white/50 bg-white/55 shadow-card-hover backdrop-blur-xl backdrop-saturate-150',
+    bar: 'rounded-full border border-white/60 bg-white/85 shadow-card-hover backdrop-blur-2xl backdrop-saturate-150',
     ring: 'ring-white/60',
     mainPad: '5.5rem',
   },

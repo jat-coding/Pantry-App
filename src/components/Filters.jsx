@@ -35,7 +35,7 @@ export function CategoryFilter({ selected = [], onToggle, onClear }) {
   // it was removed rather than deselected. Keeping the border on both states
   // also avoids a 1px reflow as chips toggle.
   const cls = (active) =>
-    `whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold shadow-card transition active:scale-95 ${
+    `whitespace-nowrap rounded-full border px-4 py-2 text-sm font-bold shadow-card transition active:scale-[.97] ${
       active
         ? 'border-peach-dark bg-peach text-warm'
         : 'border-warm/15 bg-white text-warm-soft hover:bg-eggshell'

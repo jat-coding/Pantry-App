@@ -140,7 +140,7 @@ export default function PostComposer({ file, onChangeFile, onClose, onPosted }) 
                 const on = r.id === selectedId
                 return (
                   <button key={r.id} data-recipe={r.id} onClick={() => setSelectedId(on ? null : r.id)} aria-pressed={on}
-                    className={`card flex w-full items-center gap-3 p-2 text-left transition active:scale-[0.99] ${on ? 'ring-2 ring-cta' : ''}`}>
+                    className={`card flex w-full items-center gap-3 p-2 text-left transition active:scale-[.985] ${on ? 'ring-2 ring-cta' : ''}`}>
                     <SafeImage src={r.imageUrl} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover"
                       fallback={<div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-eggshell">
                         <CategoryIcon category={category} className="h-5 w-5 text-warm-soft" />

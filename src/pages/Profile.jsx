@@ -72,7 +72,7 @@ export default function Profile() {
         <button
           onClick={() => goBack('/friends')}
           aria-label="Back"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-warm shadow-card transition active:scale-90"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-warm shadow-card transition active:scale-[.94]"
         >
           <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
         </button>

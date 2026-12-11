@@ -8,7 +8,18 @@
     /* Don't let iOS bump up font sizes; reduce accidental double-tap zoom. */
     -webkit-text-size-adjust: 100%;
     touch-action: manipulation;
+    /* Pinned to the viewport so iOS rubber-band never drags the page background. */
+    overscroll-behavior-y: none;
   }
+  /* Controls feel like controls: no text-selection flash or iOS long-press callout on taps. */
+  button, [role='button'], summary, label[for], nav a {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  img { -webkit-user-drag: none; }
+  /* Balanced headings avoid one-word orphan lines on narrow screens. */
+  h1, h2, h3 { text-wrap: balance; }
   /* Display serif for headings — the editorial-cookbook voice. */
   h1, h2 {
     @apply font-display;
@@ -63,11 +74,11 @@
   }
   .input {
     @apply w-full rounded-2xl border border-warm/15 bg-white px-4 py-3 text-warm
-           placeholder-warm-soft/60 outline-none focus:border-peach-dark
-           focus:ring-2 focus:ring-peach/50;
+           placeholder-warm-soft/60 outline-none transition-[border-color,box-shadow]
+           focus:border-peach-dark focus:ring-[3px] focus:ring-peach/45;
   }
   .card {
-    @apply rounded-2xl border border-warm/5 bg-white shadow-card transition-shadow;
+    @apply rounded-2xl border border-warm/5 bg-white shadow-card transition-[box-shadow,transform];
   }
 }
 

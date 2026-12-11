@@ -112,7 +112,7 @@ export function RecipeListView({ recipes, isLiked, onOpen, onToggleLike, showPoc
                       onClick={(e) => { e.stopPropagation(); onPocket?.(r) }}
                       role="button"
                       aria-label={pocketLabel}
-                      className="flex h-7 w-7 items-center justify-center rounded-full bg-peach text-warm transition active:scale-90"
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-peach text-warm transition active:scale-[.94]"
                     >
                       <PlusIcon className="h-4 w-4" />
                     </span>
@@ -125,7 +125,7 @@ export function RecipeListView({ recipes, isLiked, onOpen, onToggleLike, showPoc
                       aria-pressed={isLiked(r.id)}
                       aria-label={isLiked(r.id) ? `Unfavorite ${r.title}` : `Favorite ${r.title}`}
                       data-heart-toggle={r.id}
-                      className="-mx-3.5 -mb-2 -mt-4 flex h-10 w-11 items-center justify-center rounded-full text-warm transition active:scale-90"
+                      className="-mx-3.5 -mb-2 -mt-4 flex h-10 w-11 items-center justify-center rounded-full text-warm transition active:scale-[.94]"
                     >
                       <HeartIcon filled={isLiked(r.id)} className={`h-4 w-4 ${popping === r.id ? 'animate-pop' : ''}`} />
                     </span>

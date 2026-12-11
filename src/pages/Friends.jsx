@@ -171,7 +171,7 @@ export default function Friends() {
   function copyInvite() {
     navigator.clipboard?.writeText(inviteLink)
       .then(() => toast('Invite link copied!'))
-      .catch(() => toast('Could not copy — long-press the link to copy'))
+      .catch(() => toast('Could not copy. Long-press the link to copy.'))
   }
 
   async function shareInvite() {
@@ -195,7 +195,7 @@ export default function Friends() {
         <button
           onClick={() => navigate('/profile')}
           aria-label="Your profile"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-zinc-800 shadow-card transition active:scale-90 hover:bg-eggshell"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-zinc-800 shadow-card transition active:scale-[.94] hover:bg-eggshell"
         >
           <SafeImage src={profile?.avatarUrl} alt="" className="h-full w-full rounded-full object-cover"
             fallback={<ProfileIcon className="h-6 w-6" />} />
@@ -319,7 +319,7 @@ function InviteMenu({ onShare, onCopy }) {
   return (
     <div ref={wrapRef} className="relative">
       <button onClick={() => setOpen((o) => !o)} aria-label="Invite a friend" aria-haspopup="menu" aria-expanded={open}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-zinc-800 shadow-card transition active:scale-90 hover:bg-eggshell">
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-zinc-800 shadow-card transition active:scale-[.94] hover:bg-eggshell">
         <PlusIcon className={`h-5 w-5 transition-transform ${open ? 'rotate-45' : ''}`} />
       </button>
       {open && (
@@ -414,13 +414,13 @@ function SocialFeed({ me, myProfile, friends, friendsLoaded, onCopy, myRecipes =
       <div className="mb-2 flex items-center gap-2">
         <h2 className="flex-1 text-lg font-extrabold">Feed</h2>
         <button onClick={refresh} disabled={refreshing || !friendsLoaded} aria-label="Refresh feed"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-zinc-800 shadow-card transition active:scale-90 hover:bg-eggshell disabled:opacity-60">
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-zinc-800 shadow-card transition active:scale-[.94] hover:bg-eggshell disabled:opacity-60">
           <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
         </button>
         {/* Same filled orange circle-and-plus as the bottom bar's add button. No
             `capture` attribute, so the phone offers both Take Photo and the library. */}
         <label aria-label="New post"
-          className="flex h-9 cursor-pointer items-center gap-1 rounded-full bg-cta pl-2.5 pr-3.5 text-sm font-bold text-white shadow-card transition active:scale-90 hover:bg-cta-dark">
+          className="flex h-11 cursor-pointer items-center gap-1 rounded-full bg-cta pl-2.5 pr-3.5 text-sm font-bold text-white shadow-cta transition active:scale-[.94] hover:bg-cta-dark">
           <PlusIcon className="h-5 w-5" /> Post
           <input type="file" accept="image/*" className="hidden" onChange={pickPhoto} />
         </label>
@@ -452,7 +452,7 @@ function SocialFeed({ me, myProfile, friends, friendsLoaded, onCopy, myRecipes =
                   </div>
                   {mine ? (
                     <button onClick={() => setConfirmDelete(p)} aria-label="Delete post" data-post-delete
-                      className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-warm-soft transition active:scale-90 hover:bg-eggshell hover:text-red-600">
+                      className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-warm-soft transition active:scale-[.94] hover:bg-eggshell hover:text-red-600">
                       <TrashIcon className="h-[18px] w-[18px]" />
                     </button>
                   ) : (
@@ -582,7 +582,7 @@ function FriendProfile({ friend, onClose, onPocket, onRemove, me, myFriendIds, i
           <button
             onClick={onClose}
             aria-label="Back"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-warm shadow-card transition active:scale-90"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-warm shadow-card transition active:scale-[.94]"
           >
             <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
           </button>
@@ -591,7 +591,7 @@ function FriendProfile({ friend, onClose, onPocket, onRemove, me, myFriendIds, i
             onClick={() => setMenuOpen((o) => !o)}
             aria-label="More options"
             aria-expanded={menuOpen}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-warm shadow-card transition active:scale-90"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-warm shadow-card transition active:scale-[.94]"
           >
             <Menu className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
           </button>
@@ -787,7 +787,7 @@ function LikeButton({ post, liked, onToggle, onShowLikes }) {
   return (
     <div className="flex shrink-0 items-center" data-post-likes>
       <button onClick={() => { tap(); onToggle() }} aria-pressed={liked} aria-label={liked ? 'Unlike' : 'Like'}
-        className="flex h-10 w-10 items-center justify-center rounded-full text-warm-soft transition active:scale-90">
+        className="flex h-11 w-11 items-center justify-center rounded-full text-warm-soft transition active:scale-[.94]">
         <HeartIcon filled={liked} className="h-6 w-6" />
       </button>
       {count > 0 && (
