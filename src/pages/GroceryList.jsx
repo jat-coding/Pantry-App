@@ -13,11 +13,12 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import { ChecklistSkeleton } from '../components/Skeleton.jsx'
 import { tap } from '../lib/haptics.js'
 import { rankByPantry, sortRanked, dedupeRecipes } from '../lib/whatCanIMake.js'
+import { useTabState } from '../lib/tabMemory.js'
 
 export default function GroceryList() {
   const { grocery, recipes, addGroceryItems, setGroceryChecked, deleteGroceryItem, clearGrocery, canWrite, loadingGrocery } = useData()
   const toast = useToast()
-  const [mode, setMode] = useState('list') // 'list' | 'find'
+  const [mode, setMode] = useTabState('grocery.mode', 'list', { persist: true }) // 'list' | 'find'
   const [confirming, setConfirming] = useState(null) // 'completed' | 'all' | null
   const [newItem, setNewItem] = useState('')
   const [newQty, setNewQty] = useState('')
@@ -183,12 +184,13 @@ function WhatCanIMake({ recipes }) {
   const { profile } = useAuth()
   const { pocketRecipe, togglePantry } = useData()
   const toast = useToast()
-  const [pills, setPills] = useState([])
-  const [draft, setDraft] = useState('')
-  const [results, setResults] = useState(null)
-  const [friendResults, setFriendResults] = useState(null)
+  // Kept across tab switches (tab memory), so a search here is still showing when you come back.
+  const [pills, setPills] = useTabState('grocery.pills', [], { persist: true })
+  const [draft, setDraft] = useTabState('grocery.draft', '', { persist: true })
+  const [results, setResults] = useTabState('grocery.results', null)
+  const [friendResults, setFriendResults] = useTabState('grocery.friendResults', null)
   const [friendRecipes, setFriendRecipes] = useState([])
-  const [sortMode, setSortMode] = useState('percent') // 'percent' | 'count'
+  const [sortMode, setSortMode] = useTabState('grocery.sortMode', 'percent', { persist: true }) // 'percent' | 'count'
   const sortedResults = useMemo(() => results && sortRanked(results, sortMode), [results, sortMode])
   const sortedFriendResults = useMemo(() => friendResults && sortRanked(friendResults, sortMode), [friendResults, sortMode])
 

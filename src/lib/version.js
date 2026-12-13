@@ -1,9 +1,17 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.43.0'
+export const APP_VERSION = '1.44.0'
 
 export const CHANGELOG = [
+  {
+    version: '1.44.0',
+    date: '2026-12-13',
+    changes: [
+      'Each tab now remembers where you were: tap off a recipe and back, and it is still open, with your search, filters and scroll spot kept.',
+      'Tap the tab you are on to go back to its start page, and tap again to jump to the top.',
+    ],
+  },
   {
     version: '1.43.0',
     date: '2026-12-10',

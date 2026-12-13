@@ -8,6 +8,7 @@ import ScrollMemory from './ScrollMemory.jsx'
 import { useNavStyle } from '../lib/navStyle.js'
 import { useBottomPin } from '../lib/viewportPin.js'
 import { tap } from '../lib/haptics.js'
+import { currentTab, noteLocation, tabTarget } from '../lib/tabMemory.js'
 import {
   GroceryIcon, CookIcon, PantryIcon, FriendsIcon, ProfileIcon, PlusIcon, LinkIcon, EditIcon,
 } from './icons.jsx'
@@ -73,6 +74,31 @@ export default function Layout() {
   const pillRef = useRef(null)
   const pillShownRef = useRef(false)
   const [keyboardOpen, setKeyboardOpen] = useState(false)
+
+  // Tab memory: note which tab owns each screen and the last screen open on each tab.
+  useLayoutEffect(() => { noteLocation(location.pathname, location.search) }, [location.pathname, location.search])
+
+  // A tab tap returns to where you last were on that tab (the recipe you had open, the
+  // search you typed, the scroll spot). Tapping the tab you're already on goes to its
+  // start page; tapping it there again scrolls to the top.
+  const openTab = (root, withTap) => (e) => {
+    if (withTap) tap()
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    const restore = { state: { tabRestore: true } }
+    const here = location.pathname + location.search
+    if (root === currentTab()) {
+      if (here === root) window.scrollTo({ top: 0, behavior: 'smooth' })
+      else navigate(root, restore)
+      return
+    }
+    const target = tabTarget(root)
+    if (target === here) return
+    // A deeper screen goes on top of the tab's start page, so the back button from the
+    // restored recipe lands on that tab's list, not on the tab you came from.
+    if (target !== root) navigate(root, restore)
+    navigate(target, restore)
+  }
 
   // The bar is `fixed bottom-0`, but iOS/Android scroll the *layout* viewport
   // to keep a focused field visible, dragging anything fixed-to-bottom up with
@@ -172,7 +198,7 @@ export default function Layout() {
       ? 'scale-110 animate-jiggle text-zinc-800'
       : nav.dark ? 'text-eggshell opacity-80' : 'text-zinc-800 opacity-50'}`
   const tabLink = (t) => (
-    <NavLink key={t.to} to={t.to} end={t.end} onClick={tap} className={({ isActive }) => navItem(isActive)}>
+    <NavLink key={t.to} to={t.to} end={t.end} onClick={openTab(t.to, true)} className={({ isActive }) => navItem(isActive)}>
       {({ isActive }) => (
         <>
           <span className="relative">
@@ -205,6 +231,7 @@ export default function Layout() {
               key={t.to}
               to={t.to}
               end={t.end}
+              onClick={t.to === '/profile' ? undefined : openTab(t.to, false)}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-2xl px-4 py-3 font-bold transition ${
                   isActive ? 'bg-peach text-warm' : 'text-warm-soft hover:bg-eggshell'

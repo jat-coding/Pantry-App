@@ -18,6 +18,7 @@ import SafeImage from '../components/SafeImage.jsx'
 import { findLikelyDuplicate, formatPostDate, hasLiked, likeCount, likersList, toggleLikeLocal } from '../lib/socialFeed.js'
 import PostComposer from '../components/PostComposer.jsx'
 import { tap } from '../lib/haptics.js'
+import { useTabState } from '../lib/tabMemory.js'
 
 // Recipes whose stored category isn't one of CATEGORIES (very old data) still
 // need a home, so they land in this section after the real ones. Matches Pantry.jsx.
@@ -31,7 +32,8 @@ export default function Friends() {
   const toast = useToast()
   const navigate = useNavigate()
 
-  const [term, setTerm] = useState('')
+  // Kept across tab switches (tab memory); the search below reruns from it on return.
+  const [term, setTerm] = useTabState('friends.term', '', { persist: true })
   // My Friends sits above the Feed, collapsible so it stays one line. Collapsed by default; the
   // choice is remembered on this device. No stored choice and no friends yet: open, so a
   // new user still sees the search box.

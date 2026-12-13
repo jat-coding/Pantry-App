@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTabState } from '../lib/tabMemory.js'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../contexts/DataContext.jsx'
 import RecipeCard from '../components/RecipeCard.jsx'
@@ -31,9 +32,10 @@ export default function Pantry() {
   const { recipes, pantryIds, loadingRecipes, togglePantry, canWrite } = useData()
   const toast = useToast()
   const navigate = useNavigate()
-  const [query, setQuery] = useState('')
-  const [cats, setCats] = useState([])
-  const [sort, setSort] = useState('newest')
+  // Kept across tab switches (tab memory): search, filters and sort stay as you left them.
+  const [query, setQuery] = useTabState('pantry.query', '', { persist: true })
+  const [cats, setCats] = useTabState('pantry.cats', [], { persist: true })
+  const [sort, setSort] = useTabState('pantry.sort', 'newest', { persist: true })
   const [view, setView] = useState(() => localStorage.getItem(VIEW_KEY) || 'grid')
   const [showHelp, setShowHelp] = useState(false)
   // Categories whose "See all" has been tapped.

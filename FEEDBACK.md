@@ -201,3 +201,15 @@ kept label.
 **What came back wrong** (IMG_1181): the PDF PREVIEW label and recipe title at the top looked blurry.
 **Cause**: the header and footer bars used `bg-white/95 backdrop-blur` (frosted glass) over an opaque eggshell overlay, so the blur filter was applied for nothing and soft-rendered the text on iOS. Fix: solid `bg-white`, no backdrop-filter, this sheet only.
 **Check that would have caught it**: for any top/bottom bar, computed `backdrop-filter`/`filter` must be `none` on the text and its ancestors (Playwright, 390px).
+
+## 2026-12-13 — Tabs forgot where you were (v1.43.0 -> v1.44.0)
+
+**What came back** (flag on the bottom tab bar): tapping off a recipe and back to Pantry threw away the
+search, results and scroll, so he had to search the recipe again.
+**Fix:** `src/lib/tabMemory.js`. Each tab owns the screens opened from it and remembers the last one;
+a tab tap reopens it (pushing the tab's list underneath so Back lands on the list). Search/filter/sort
+on Pantry, What-can-I-make on Grocery and the people search on Social live in `useTabState` (memory +
+sessionStorage). Scroll is saved per screen and restored on a tab tap. Tapping the current tab goes to
+its start page, tapping again scrolls to top.
+**Check that would have caught it**: `artifacts/pantry-tab-memory/click-through.mjs` (guest + 24 injected
+recipes): search, scroll, open a recipe, switch two tabs, tap back, assert URL, query and scrollY.
