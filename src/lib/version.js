@@ -1,9 +1,16 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.44.2'
+export const APP_VERSION = '1.44.3'
 
 export const CHANGELOG = [
+  {
+    version: '1.44.3',
+    date: '2026-12-13',
+    changes: [
+      'The bottom tab bar re-syncs to the screen bottom after the keyboard closes or the toolbar collapses, and an automated iPhone check now guards it.',
+    ],
+  },
   {
     version: '1.44.2',
     date: '2026-12-13',

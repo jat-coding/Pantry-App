@@ -120,13 +120,28 @@ export default function Layout() {
       // A grace period so tabbing between two fields (blur then focus, back to
       // back) doesn't flash the bar back in between them.
       if (!isTextField(e.target)) return
-      closeTimer = setTimeout(() => setKeyboardOpen(false), 50)
+      closeTimer = setTimeout(() => { setKeyboardOpen(false); resync() }, 50)
     }
+    // iOS can leave the layout viewport offset from the visual one after the keyboard
+    // closes, so fixed-bottom things hang mid-screen. A no-op scroll to the current spot
+    // makes WebKit re-sync them; it never moves the page. Runs only when drift is seen.
+    const resync = () => {
+      const vv = window.visualViewport
+      if (isTextField(document.activeElement)) return
+      if (vv && (Math.abs(vv.offsetTop) > 0.5 || Math.abs(window.innerHeight - vv.height) > 0.5)) {
+        window.scrollTo(window.scrollX, window.scrollY)
+      }
+    }
+    const vvp = window.visualViewport
+    vvp?.addEventListener('resize', resync)
+    vvp?.addEventListener('scroll', resync)
     document.addEventListener('focusin', onFocusIn)
     document.addEventListener('focusout', onFocusOut)
     return () => {
       document.removeEventListener('focusin', onFocusIn)
       document.removeEventListener('focusout', onFocusOut)
+      vvp?.removeEventListener('resize', resync)
+      vvp?.removeEventListener('scroll', resync)
       if (closeTimer) clearTimeout(closeTimer)
     }
   }, [])
