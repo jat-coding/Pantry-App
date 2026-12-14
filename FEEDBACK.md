@@ -213,3 +213,10 @@ sessionStorage). Scroll is saved per screen and restored on a tab tap. Tapping t
 its start page, tapping again scrolls to top.
 **Check that would have caught it**: `artifacts/pantry-tab-memory/click-through.mjs` (guest + 24 injected
 recipes): search, scroll, open a recipe, switch two tabs, tap back, assert URL, query and scrollY.
+
+## 2026-12-13 nav bar sent back twice (v1.44.0 to v1.44.2)
+**He said:** 18:15 "nav bar is not acting the way it should", 18:38 "I should not be finding more of these bugs".
+**Fix:** v1.44.3 re-syncs the bar to the visible bottom after keyboard and toolbar changes.
+**Check that would have caught it**: `scripts/check-tabbar.mjs` (WebKit iPhone profiles, bar bottom ==
+visible bottom after every action). Wired 2026-12-14 into `scripts/tabbar-gate.sh`, run by the
+pre-push hook on every push.

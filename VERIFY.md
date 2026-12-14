@@ -243,3 +243,9 @@ How to check work on this project for real.
   inset (CDP `Emulation.setSafeAreaInsetsOverride`) and needs footer bottom == innerHeight on
   both tabs. A plain 390x844 render passes even with the bug, so it alone proves nothing.
 - The meta is read only at Add to Home Screen: the phone check needs the icon deleted and re-added.
+
+## Tab bar pinned at the bottom (every push) — added after the 2026-12-13 send-backs
+
+- Tab bar stays at the visible bottom on every tab and state, on every iPhone size:
+  `npm run check:tabbar:gate` must print `tabbar-gate: PASS`. The local pre-push hook
+  (`scripts/install-hooks.sh`) runs it before every push and blocks the push on a FAIL.

@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "check:tabbar": "node scripts/check-tabbar.mjs",
+    "check:tabbar:gate": "bash scripts/tabbar-gate.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",
