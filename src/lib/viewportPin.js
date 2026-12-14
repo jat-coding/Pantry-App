@@ -8,12 +8,18 @@
 // At rest the gap is 0 and nothing moves.
 import { useEffect, useState } from 'react'
 
+export const MAX_PIN = 120
+
 // layoutHeight: where a fixed bottom:0 element currently ends (probe top).
 export function bottomGap({ layoutHeight, vvHeight, vvOffsetTop, scale = 1 }) {
   if (![layoutHeight, vvHeight, vvOffsetTop].every(Number.isFinite)) return 0
   // Pinch-zoomed: the visual viewport is meant to be smaller, leave the bar alone.
   if (Math.abs(scale - 1) > 0.01) return 0
   const gap = Math.round(vvOffsetTop + vvHeight - layoutHeight)
+  // A large gap is a transient (keyboard still closing, rubber-band scroll) and in the
+  // recording of 12/13 it carried the bar clean off the screen. The bar is hidden while a
+  // field is focused anyway, so only small corrections are ever applied.
+  if (Math.abs(gap) > MAX_PIN) return 0
   return Math.abs(gap) < 1 ? 0 : gap
 }
 
@@ -22,6 +28,9 @@ export function useBottomPin() {
   useEffect(() => {
     const vv = window.visualViewport
     if (!vv) return
+    // Installed app (home-screen PWA): no browser toolbar to collapse, so fixed-bottom is
+    // already right. Pinning there only risked sliding the bar off the screen.
+    if (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone) return
     // A zero-height probe hung exactly like the bar (fixed, bottom 0) tells us where
     // iOS is really putting fixed-bottom things right now. Comparing that to the
     // visible bottom (not to a viewport height number) means Safari's collapsing

@@ -1,9 +1,16 @@
 // App version + changelog. Surfaced at the bottom of the Profile page.
 // Add a new entry to the TOP of CHANGELOG each release and bump APP_VERSION.
 
-export const APP_VERSION = '1.44.0'
+export const APP_VERSION = '1.44.1'
 
 export const CHANGELOG = [
+  {
+    version: '1.44.1',
+    date: '2026-12-13',
+    changes: [
+      'The bottom tab bar can no longer slide off the screen on the grocery list, and tab memory now keeps the Shopping List or What Can I Make? view you were on.',
+    ],
+  },
   {
     version: '1.44.0',
     date: '2026-12-13',
